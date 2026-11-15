@@ -12,8 +12,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
-  // Aquí irán las pantallas. Por ahora solo tenemos la de Ánimos.
-  // (Las demás las pondremos cuando las creemos)
+  // Lista de pantallas para cada sección del BottomNavigationBar
   final List<Widget> _screens = [
     const MoodSelectionScreen(), // Ánimos
     const Center(child: Text('Explorar - Próximamente', style: AppStyles.titleMedium)),
