@@ -6,6 +6,7 @@ class Song {
   final List<String> chords;
   final Mood mood;
   final String imageUrl;
+  final String lyrics;
 
   Song({
     required this.title,
@@ -13,8 +14,8 @@ class Song {
     required this.chords,
     required this.mood,
     required this.imageUrl,
+    required this.lyrics,
   });
-  
 }
 
 //Método auxiliar para obtener el nombre del estado.

@@ -29,7 +29,7 @@ class _MainScreenState extends State<MainScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: AppStyles.surface,
-        indicatorColor: AppStyles.primary.withOpacity(0.2),
+        indicatorColor: AppStyles.primary.withValues(alpha: 0.2),
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
           setState(() {
