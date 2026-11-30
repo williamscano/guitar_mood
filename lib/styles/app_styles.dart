@@ -41,8 +41,8 @@ class AppStyles {
     color: textStrong,
   );
   static const TextStyle bodyText = TextStyle(
-    fontSize: 15,
-    color: textRegular,
+    fontSize: 16,
+    color: textStrong,
     height: 1.5,
   );
   static const TextStyle subtitle = TextStyle(fontSize: 12, color: textLight);

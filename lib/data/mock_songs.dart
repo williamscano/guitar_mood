@@ -9,7 +9,7 @@ final List<Song> mockSongs = [
     artist: 'Los Panchos',
     chords: ['Em', 'Am', 'B7'],
     mood: Mood.amor,
-    imageUrl: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/besame.png',
     lyrics: '''
 [Em]Bésame, bésame[Am]mucho,
 como si fuera esta[B7]noche
@@ -24,7 +24,7 @@ perderte[Em]después.''',
     artist: 'Ed Sheeran',
     chords: ['G', 'E7', 'C', 'D'],
     mood: Mood.amor,
-    imageUrl: 'https://plus.unsplash.com/premium_photo-1667126444822-94fb21279436?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    imageUrl: 'assets/images/songs/perfect.png',
     lyrics: '''
 ​I found a[G]love for[Em7]me
 Darling, just [C]dive right in
@@ -39,7 +39,7 @@ Beautiful and [E7]sweet
     artist: 'Camilo & Guitarra Acústica',
     chords: ['G', 'E7', 'C', 'D'],
     mood: Mood.amor,
-    imageUrl: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/tarde.png',
     lyrics: '''[G] Sé que volverás una tarde de abril
 [E7] con la misma sonrisa que me hizo temblar...
 [C] Y afinando las cuerdas para sentir
@@ -52,11 +52,22 @@ Beautiful and [E7]sweet
     artist: 'Elsa y Elmar',
     chords: ['C', 'A7', 'F7', 'G'],
     mood: Mood.amor,
-    imageUrl: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/ojos.png',
     lyrics: '''[C] Tienes ojos de noche, de ciudad sin luz,
 [A7] de esos que brillan cuando no hay luna.
 [F7] Y en la penumbra de tu habitación,
 [G] me pierdo buscando la salida.''',
+  ),
+  Song(
+    title: 'Te quiero',
+    artist: 'Hombres G',
+    chords: ['C', 'G', 'Am', 'G'],
+    mood: Mood.amor,
+    imageUrl: 'assets/images/songs/tequiero.png',
+    lyrics: '''[C] Te quiero, [G]te quiero,
+[Am] te quiero, [F]te quiero,
+[C] y no sé [G]qué hacer,
+[Am] si no estás [F]conmigo.''',
   ),
 
   // ==========================================

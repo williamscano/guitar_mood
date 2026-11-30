@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "905714230730",
+    "project_id": "guitarmood2026",
+    "storage_bucket": "guitarmood2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:905714230730:android:d66abb8e857148740edb33",
+        "android_client_info": {
+          "package_name": "com.renebae.guitar_mood"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC_VOWBjldzwB7Wgqu9uwNC5yVfcnAguMc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

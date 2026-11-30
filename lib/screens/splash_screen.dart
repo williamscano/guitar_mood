@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+// import 'package:guitar_mood/screens/welcome_screen.dart';
+import 'package:guitar_mood/screens/auth_gate.dart'; 
+import 'package:guitar_mood/styles/app_styles.dart';
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Iniciamos el temporizador al cargar la pantalla
+    _startSplashTimer();
+  }
+
+  void _startSplashTimer() {
+    // Esperamos 2.5 segundos y navegamos a Autgate
+    Future.delayed(const Duration(milliseconds: 2500), () {
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const AuthGate()),
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppStyles.background,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Logo o Icono de la app
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppStyles.surface,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppStyles.primary.withValues(alpha: 0.2),
+                    blurRadius: 20,
+                    spreadRadius: 5,
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.music_note,
+                size: 80,
+                color: AppStyles.primary,
+              ),
+            ),
+            AppStyles.bigSeparator,
+            
+            // Nombre de la app
+            Text(
+              'GuitarMood',
+              style: AppStyles.titleLarge.copyWith(
+                fontSize: 32,
+                letterSpacing: 1.5,
+              ),
+            ),
+            AppStyles.smallSeparator,
+            Text(
+              'Encuentra tu vibra musical',
+              style: AppStyles.subtitle.copyWith(fontSize: 14),
+            ),
+            
+            AppStyles.bigSeparator,
+            AppStyles.bigSeparator,
+            
+            // Indicador de carga
+            const CircularProgressIndicator(
+              color: AppStyles.primary,
+              strokeWidth: 3,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

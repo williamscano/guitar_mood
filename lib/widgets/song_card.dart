@@ -4,7 +4,7 @@ import 'package:guitar_mood/styles/app_styles.dart';
 
 class SongCard extends StatelessWidget {
   final Song song;
-  final VoidCallback onTap; 
+  final VoidCallback onTap;
 
   const SongCard({super.key, required this.song, required this.onTap});
 
@@ -24,11 +24,22 @@ class SongCard extends StatelessWidget {
             // Imagen
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                song.imageUrl,
+              child: Image.asset(
+                song.imageUrl, // Ahora es una ruta de assets
                 width: 70,
                 height: 70,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 70,
+                    height: 70,
+                    color: AppStyles.surface,
+                    child: const Icon(
+                      Icons.music_note,
+                      color: AppStyles.primary,
+                    ),
+                  );
+                },
               ),
             ),
             AppStyles.mediumSeparator,
@@ -46,15 +57,18 @@ class SongCard extends StatelessWidget {
                     children: song.chords.map((chord) {
                       return Container(
                         margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: AppStyles.primary.withOpacity(0.2),
+                          color: song.mood.color.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           chord,
-                          style: const TextStyle(
-                            color: AppStyles.primary,
+                          style: TextStyle(
+                            color: song.mood.color,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),

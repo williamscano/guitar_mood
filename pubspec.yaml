@@ -24,6 +24,10 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   audioplayers: ^6.8.1
+  shared_preferences: ^2.2.2
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -41,3 +45,4 @@ flutter:
   assets:
     - assets/images/chords/
     - assets/audio/
+    - assets/images/songs/

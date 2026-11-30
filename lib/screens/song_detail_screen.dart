@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:guitar_mood/data/chord_images.dart';
+import 'package:guitar_mood/data/favorites_manager.dart';
 import 'package:guitar_mood/models/song.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 
@@ -19,9 +20,20 @@ class SongDetailScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text('Detalle Canción', style: AppStyles.titleMedium),
         actions: [
-          IconButton(
-            onPressed: () {}, // Aquí irá la lógica de favoritos
-            icon: const Icon(Icons.favorite_border, color: Colors.white),
+          ListenableBuilder(
+            listenable: favoritesManager,
+            builder: (context, child) {
+              final isFav = favoritesManager.isFavorite(song);
+              return IconButton(
+                onPressed: () {
+                  favoritesManager.toggleFavorite(song);
+                },
+                icon: Icon(
+                  isFav ? Icons.favorite : Icons.favorite_border,
+                  color: isFav ? song.mood.color : Colors.white,
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -39,14 +51,14 @@ class SongDetailScreen extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppStyles.primary.withValues(alpha: 0.2),
+                    color: song.mood.color.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    song.mood.name.toUpperCase(),
-                    style: const TextStyle(
+                    song.mood.displayName,
+                    style: TextStyle(
                       fontSize: 10,
-                      color: AppStyles.primary,
+                      color: song.mood.color,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -78,15 +90,15 @@ class SongDetailScreen extends StatelessWidget {
                       color: AppStyles.surface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppStyles.primary.withValues(alpha: 0.5),
+                        color: song.mood.color.withValues(alpha: 0.5),
                       ),
                     ),
                     child: Text(
                       chord,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: AppStyles.primary,
+                        color: song.mood.color,
                       ),
                     ),
                   ),
@@ -99,11 +111,7 @@ class SongDetailScreen extends StatelessWidget {
             // 3. LA LETRA CON ACORDES
             Row(
               children: [
-                const Icon(
-                  Icons.queue_music,
-                  color: AppStyles.primary,
-                  size: 20,
-                ),
+                Icon(Icons.queue_music, color: song.mood.color, size: 20),
                 AppStyles.smallSeparator,
                 Text('LETRA Y ACORDES', style: AppStyles.subtitle),
               ],
@@ -113,6 +121,67 @@ class SongDetailScreen extends StatelessWidget {
             // Llamada a la función mágica
             _buildLyrics(context, song.lyrics),
 
+            AppStyles.bigSeparator,
+
+            // BOTÓN DE "HE PRACTICADO"
+            Center(
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    // Obtenemos el progreso actual desde el gestor
+                    int currentProgress = favoritesManager.getProgress(song);
+
+                    if (currentProgress < 100) {
+                      // Sumamos un 20%
+                      int newProgress = currentProgress + 20;
+
+                      // Usamos el gestor para actualizar y guardar
+                      favoritesManager.updateProgress(song, newProgress);
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            '¡Progreso guardado! Ahora estás al ${newProgress.clamp(0, 100)}%',
+                          ),
+                          backgroundColor: song.mood.color,
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('¡Ya dominas esta canción al 100%!'),
+                        ),
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: song.mood.color,
+                    foregroundColor: AppStyles.textStrong,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  icon: const Icon(Icons.check_circle_outline),
+                  label: Text(
+                    'He practicado',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          offset: const Offset(0, 1),
+                          blurRadius: 2,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
             AppStyles.bigSeparator,
           ],
         ),
@@ -172,13 +241,13 @@ class SongDetailScreen extends StatelessWidget {
                         vertical: 1,
                       ),
                       decoration: BoxDecoration(
-                        color: AppStyles.primary.withValues(alpha: 0.15),
+                        color: song.mood.color.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         match.group(1)!,
-                        style: const TextStyle(
-                          color: AppStyles.primary,
+                        style: TextStyle(
+                          color: song.mood.color,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -248,11 +317,11 @@ class SongDetailScreen extends StatelessWidget {
               // Título
               Text(
                 'Acorde: $chordName',
-                style: AppStyles.titleLarge.copyWith(color: AppStyles.primary),
+                style: AppStyles.titleLarge.copyWith(color: song.mood.color),
               ),
               const SizedBox(height: 20),
 
-              // LA IMAGEN INTERACTIVA CON ICONO DE PLAY
+              // LA IMAGEN CON ICONO DE PLAY
               Expanded(
                 child: GestureDetector(
                   onTap: () async {
@@ -273,7 +342,7 @@ class SongDetailScreen extends StatelessWidget {
                     }
                   },
                   child: Stack(
-                    alignment: Alignment.bottomCenter, 
+                    alignment: Alignment.bottomCenter,
                     children: [
                       // La imagen del acorde
                       Image.asset(
@@ -310,12 +379,12 @@ class SongDetailScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6), 
+                          color: Colors.black.withValues(alpha: 0.6),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.play_arrow_rounded,
-                          color: AppStyles.primary,
+                          color: song.mood.color,
                           size: 40,
                         ),
                       ),
@@ -324,7 +393,6 @@ class SongDetailScreen extends StatelessWidget {
                 ),
               ),
 
-              // TEXTO INDICATIVO
               const Padding(
                 padding: EdgeInsets.only(bottom: 24.0, top: 12.0),
                 child: Text(

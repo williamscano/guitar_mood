@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:guitar_mood/data/navigation_manager.dart';
+import 'package:guitar_mood/screens/app_drawer.dart';
+import 'package:guitar_mood/screens/explore_screen.dart';
+import 'package:guitar_mood/screens/favorites_screen.dart';
 import 'package:guitar_mood/screens/mood_selection_screen.dart';
+import 'package:guitar_mood/screens/profile_screen.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 
 class MainScreen extends StatefulWidget {
@@ -10,39 +15,56 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _currentIndex = 0;
-
-  // Lista de pantallas para cada sección del BottomNavigationBar
+  // Las pantallas que se van a mostrar
   final List<Widget> _screens = [
-    const MoodSelectionScreen(), // Ánimos
-    const Center(child: Text('Explorar - Próximamente', style: AppStyles.titleMedium)),
-    const Center(child: Text('Favoritos - Próximamente', style: AppStyles.titleMedium)),
-    const Center(child: Text('Perfil - Próximamente', style: AppStyles.titleMedium)),
+    const MoodSelectionScreen(), // Ânimos
+    const ExploreScreen(), // Explorar
+    const FavoritesScreen(), // Favoritos
+    const ProfileScreen(), // Perfil
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: AppStyles.surface,
-        indicatorColor: AppStyles.primary.withValues(alpha: 0.2),
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.star_border), selectedIcon: Icon(Icons.star, color: AppStyles.primary), label: 'Ánimos'),
-          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore, color: AppStyles.primary), label: 'Explorar'),
-          NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite, color: AppStyles.primary), label: 'Favoritos'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person, color: AppStyles.primary), label: 'Perfil'),
-        ],
-      ),
+    // ValueListenableBuilder escucha los cambios de currentTabIndex
+    return ValueListenableBuilder<int>(
+      valueListenable: currentTabIndex,
+      builder: (context, currentIndex, child) {
+        return Scaffold(
+          drawer: const AppDrawer(),
+          body: IndexedStack(index: currentIndex, children: _screens),
+          bottomNavigationBar: NavigationBar(
+            backgroundColor: AppStyles.surface,
+            indicatorColor: AppStyles.primary.withValues(alpha: 0.2),
+            selectedIndex: currentIndex,
+            onDestinationSelected: (newIndex) {
+              // Actualizamos notificador para cambiar la pantalla
+              currentTabIndex.value = newIndex;
+            },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.star_border),
+                selectedIcon: Icon(Icons.star, color: AppStyles.primary),
+                label: 'Ánimos',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.explore_outlined),
+                selectedIcon: Icon(Icons.explore, color: AppStyles.primary),
+                label: 'Explorar',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.favorite_border),
+                selectedIcon: Icon(Icons.favorite, color: AppStyles.primary),
+                label: 'Favoritos',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person, color: AppStyles.primary),
+                label: 'Perfil',
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
