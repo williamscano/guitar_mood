@@ -72,7 +72,7 @@ class SongDetailScreen extends StatelessWidget {
             Text(song.artist, style: AppStyles.bodyText),
             AppStyles.bigSeparator,
 
-            // 2. Los Chips de Acordes
+            // 2. Los Chips de Acordes (CON IMÁGENES GRANDES 80x80)
             Text('ACORDES DE LA CANCIÓN', style: AppStyles.subtitle),
             AppStyles.smallSeparator,
             Wrap(
@@ -81,26 +81,41 @@ class SongDetailScreen extends StatelessWidget {
               children: song.chords.map((chord) {
                 return GestureDetector(
                   onTap: () => _showChordImage(context, chord),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppStyles.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: song.mood.color.withValues(alpha: 0.5),
+                  child: Column(
+                    children: [
+                      Container(
+                        height: 80,
+                        width: 80,
+                        decoration: BoxDecoration(
+                          color: AppStyles.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: song.mood.color.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            'assets/images/chords/$chord.png',
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) => Icon(
+                              Icons.music_note,
+                              color: AppStyles.textLight,
+                              size: 30,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      chord,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: song.mood.color,
+                      const SizedBox(height: 6),
+                      Text(
+                        chord,
+                        style: TextStyle(
+                          color: song.mood.color,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 );
               }).toList(),
@@ -108,7 +123,7 @@ class SongDetailScreen extends StatelessWidget {
 
             AppStyles.bigSeparator,
 
-            // 3. LA LETRA CON ACORDES
+            // 3. LA LETRA CON ACORDES (EN TARJETA OSCURA)
             Row(
               children: [
                 Icon(Icons.queue_music, color: song.mood.color, size: 20),
@@ -118,8 +133,16 @@ class SongDetailScreen extends StatelessWidget {
             ),
             AppStyles.mediumSeparator,
 
-            // Llamada a la función mágica
-            _buildLyrics(context, song.lyrics),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppStyles.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+              ),
+              child: _buildLyrics(context, song.lyrics), // <-- Función original
+            ),
 
             AppStyles.bigSeparator,
 
@@ -130,14 +153,10 @@ class SongDetailScreen extends StatelessWidget {
                 height: 50,
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    // Obtenemos el progreso actual desde el gestor
                     int currentProgress = favoritesManager.getProgress(song);
 
                     if (currentProgress < 100) {
-                      // Sumamos un 20%
                       int newProgress = currentProgress + 20;
-
-                      // Usamos el gestor para actualizar y guardar
                       favoritesManager.updateProgress(song, newProgress);
 
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -164,19 +183,12 @@ class SongDetailScreen extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.check_circle_outline),
-                  label: Text(
+                  label: const Text(
                     'He practicado',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.5,
-                      shadows: [
-                        Shadow(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          offset: const Offset(0, 1),
-                          blurRadius: 2,
-                        ),
-                      ],
                     ),
                   ),
                 ),
@@ -190,7 +202,7 @@ class SongDetailScreen extends StatelessWidget {
   }
 
   // ========================================================
-  // LA FUNCIÓN MÁGICA: Procesa la letra y los acordes
+  // LA FUNCIÓN MÁGICA: Procesa la letra y los acordes (ORIGINAL)
   // ========================================================
   Widget _buildLyrics(BuildContext context, String lyrics) {
     final lines = lyrics.split('\n');
@@ -249,14 +261,14 @@ class SongDetailScreen extends StatelessWidget {
                         style: TextStyle(
                           color: song.mood.color,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: 14, // <-- Vuelve a 14
                         ),
                       ),
                     ),
                   ),
                   if (lyricsSegment.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: 2), // <-- Vuelve a 2
                       child: Text(lyricsSegment, style: AppStyles.bodyText),
                     ),
                 ],
@@ -304,7 +316,6 @@ class SongDetailScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              // Indicador visual
               Container(
                 margin: const EdgeInsets.only(top: 12, bottom: 20),
                 width: 40,
@@ -314,14 +325,11 @@ class SongDetailScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              // Título
               Text(
                 'Acorde: $chordName',
                 style: AppStyles.titleLarge.copyWith(color: song.mood.color),
               ),
               const SizedBox(height: 20),
-
-              // LA IMAGEN CON ICONO DE PLAY
               Expanded(
                 child: GestureDetector(
                   onTap: () async {
@@ -344,7 +352,6 @@ class SongDetailScreen extends StatelessWidget {
                   child: Stack(
                     alignment: Alignment.bottomCenter,
                     children: [
-                      // La imagen del acorde
                       Image.asset(
                         imagePath,
                         fit: BoxFit.contain,
@@ -375,7 +382,6 @@ class SongDetailScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      // El icono de Play flotante
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -392,7 +398,6 @@ class SongDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-
               const Padding(
                 padding: EdgeInsets.only(bottom: 24.0, top: 12.0),
                 child: Text(

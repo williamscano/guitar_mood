@@ -62,13 +62,78 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
 
               AppStyles.mediumSeparator,
 
-              // 2. SALUDO CON NOMBRE REAL
-              Text('Hola, $userName 👋', style: AppStyles.titleLarge),
-              AppStyles.smallSeparator,
-              Text('¿Cómo vibra tu guitarra hoy?', style: AppStyles.bodyText),
+              // 2. SALUDO CON BOTÓN DE AFINADOR
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Textos del saludo
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Hola, $userName 👋', style: AppStyles.titleLarge),
+                        AppStyles.smallSeparator,
+                        Text(
+                          '¿Cómo vibra tu guitarra hoy?',
+                          style: AppStyles.bodyText,
+                        ),
+                      ],
+                    ),
+                  ),
+                  // BOTÓN CON TEXTO "AFINADOR"
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        backgroundColor: Colors.transparent,
+                        isScrollControlled: true,
+                        builder: (context) {
+                          return const Padding(
+                            padding: EdgeInsets.only(
+                              bottom: 20.0,
+                              left: 16,
+                              right: 16,
+                            ),
+                            child: TunerCard(),
+                          );
+                        },
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppStyles.surface,
+                      foregroundColor: AppStyles.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(
+                          color: AppStyles.primary.withValues(alpha: 0.3),
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(
+                      Icons.tune,
+                      size: 18,
+                      color: AppStyles.calmaColor,
+                    ),
+                    label: const Text(
+                      'Afinador',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppStyles.calmaColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ), // <-- AQUÍ FALTABA CERRAR EL ROW
+
               AppStyles.mediumSeparator,
 
-              // 3. BUSCADOR (CON CONTROLADOR)
+              // 3. BUSCADOR
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
@@ -180,10 +245,7 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
                 ],
               ),
 
-              // 7. AFINADOR
-              AppStyles.bigSeparator,
-              const TunerCard(),
-              AppStyles.bigSeparator,
+              AppStyles.bigSeparator, // Espacio final
             ],
           ),
         ),

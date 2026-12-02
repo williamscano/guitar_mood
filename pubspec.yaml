@@ -45,4 +45,5 @@ flutter:
   assets:
     - assets/images/chords/
     - assets/audio/
+    - assets/audio/afinar/
     - assets/images/songs/
