@@ -11,7 +11,7 @@ class AppHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // 1. LOGO CONVERTIDO EN BOTÓN (SIN HAMBURGUESA VISIBLE)
+        // 1. LOGO CONVERTIDO EN BOTÓN
         Builder(
           builder: (context) => GestureDetector(
             onTap: () {

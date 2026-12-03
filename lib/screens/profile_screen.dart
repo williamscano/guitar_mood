@@ -5,7 +5,6 @@ import 'package:guitar_mood/data/mock_songs.dart';
 import 'package:guitar_mood/screens/auth_gate.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 import 'package:guitar_mood/widgets/app_header.dart';
-import 'package:guitar_mood/widgets/tuner_card.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -79,8 +78,8 @@ class ProfileScreen extends StatelessWidget {
                   AppStyles.bigSeparator,
 
                   // 2. Panel de Afinación
-                  const TunerCard(),
-                  AppStyles.bigSeparator,
+                  // const TunerCard(),
+                  // AppStyles.bigSeparator,
 
                   // 3. Estadísticas (Tarjetas)
                   Row(

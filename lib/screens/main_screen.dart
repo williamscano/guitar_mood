@@ -48,7 +48,7 @@ class _MainScreenState extends State<MainScreen> {
               ),
               NavigationDestination(
                 icon: Icon(Icons.explore_outlined),
-                selectedIcon: Icon(Icons.explore, color: AppStyles.primary),
+                selectedIcon: Icon(Icons.search, color: AppStyles.primary),
                 label: 'Explorar',
               ),
               NavigationDestination(

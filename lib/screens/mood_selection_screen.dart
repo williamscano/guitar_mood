@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:guitar_mood/data/mock_songs.dart';
@@ -23,9 +25,26 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
     return mockSongs.where((song) => song.mood == mood).length;
   }
 
+  // Lista de consejos
+  final List<String> _tips = [
+    'Usa el pulgar para hacer el acorde de Do más rápido.',
+    'Mantén las uñas de la mano derecha más largas para un buen sonido.',
+    'Antes de tocar una canción, calienta los dedos unos 2 minutos.',
+    'La presión debe ser justo detrás del traste, no encima.',
+    'Si te duele la yema de los dedos, es normal al principio.',
+    'Prueba a tocar la canción a un ritmo más lento del original.',
+    'Asegúrate de que tu guitarra esté afinada antes de cada práctica.',
+  ];
+
+  // Variable para guardar el consejo aleatorio del día
+  late String _tipOfTheDay;
+
   @override
   void initState() {
     super.initState();
+    // Seleccionamos un consejo aleatorio al iniciar la pantalla
+    _tipOfTheDay = _tips[Random().nextInt(_tips.length)];
+
     currentTabIndex.addListener(_clearSearchOnTabChange);
   }
 
@@ -46,7 +65,7 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
   Widget build(BuildContext context) {
     // Obtenemos el usuario actual de Firebase
     final user = FirebaseAuth.instance.currentUser;
-    // Extraemos el nombre (lo que hay antes de la @)
+    // Extraemos el nombre
     final String userName = user?.email?.split('@').first ?? 'Usuario';
 
     return Container(
@@ -60,7 +79,7 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
               // 1. HEADER INTEGRADO
               const AppHeader(sectionTitle: 'ÁNIMOS'),
 
-              AppStyles.mediumSeparator,
+              AppStyles.smallSeparator,
 
               // 2. SALUDO CON BOTÓN DE AFINADOR
               Row(
@@ -81,7 +100,7 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
                       ],
                     ),
                   ),
-                  // BOTÓN CON TEXTO "AFINADOR"
+                  // BOTÓN AFINADOR
                   ElevatedButton.icon(
                     onPressed: () {
                       showModalBottomSheet(
@@ -129,9 +148,9 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
                     ),
                   ),
                 ],
-              ), // <-- AQUÍ FALTABA CERRAR EL ROW
+              ),
 
-              AppStyles.mediumSeparator,
+              AppStyles.smallSeparator,
 
               // 3. BUSCADOR
               Container(
@@ -245,7 +264,51 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
                 ],
               ),
 
-              AppStyles.bigSeparator, // Espacio final
+              AppStyles.mediumSeparator,
+              // 7. CONSEJO DEL DÍA
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppStyles.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppStyles.primary.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.lightbulb_outline,
+                      color: AppStyles.primary,
+                      size: 28,
+                    ),
+                    AppStyles.mediumSeparator,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Consejo del día',
+                            style: AppStyles.titleMedium.copyWith(
+                              color: AppStyles.primary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          AppStyles.smallSeparator,
+                          Text(
+                            _tipOfTheDay, // <-- Aquí se muestra el consejo aleatorio
+                            style: AppStyles.bodyText.copyWith(
+                              fontSize: 13,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

@@ -40,14 +40,11 @@ class _TunerCardState extends State<TunerCard> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // Ancho máximo para que no se estire en pantallas grandes
       constraints: const BoxConstraints(maxWidth: 450),
       width: double.infinity,
-      // Padding para el modal
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: AppStyles.surface,
-        // Bordes redondeados arriba (estilo modal) y abajo
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(24),
           bottom: Radius.circular(24),
@@ -55,10 +52,9 @@ class _TunerCardState extends State<TunerCard> {
         border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
-        // mainAxisSize.min hace que la columna ocupe solo lo que necesita
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 0. INDICADOR DE ARRASTRE (La rayita gris del modal)
+          // 0. INDICADOR DE ARRASTRE
           Container(
             width: 40,
             height: 4,
@@ -87,28 +83,40 @@ class _TunerCardState extends State<TunerCard> {
                   color: AppStyles.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(
-                  '440 Hz',
-                  style: AppStyles.subtitle.copyWith(
-                    color: AppStyles.primary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.graphic_eq,
+                      color: AppStyles.primary,
+                      size: 14,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '440 Hz',
+                      style: AppStyles.subtitle.copyWith(
+                        color: AppStyles.primary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 16), // Espacio entre título y guitarra
-          // 2. ZONA DEL AFINADOR (Altura fija para el Stack)
+          const SizedBox(height: 16),
+
+          // 2. ZONA DEL AFINADOR
           SizedBox(
-            height: 280, // Le damos una altura fija al Stack para posicionar bien los chips
+            height: 280,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 // Imagen de la guitarra
                 SizedBox(
-                  width: 300,
+                  width: 240,
                   height: 260,
                   child: Image.asset(
                     'assets/images/chords/guitar.webp',
@@ -116,116 +124,77 @@ class _TunerCardState extends State<TunerCard> {
                   ),
                 ),
 
-                // Chips alineados con las clavijas
+                // Chips circulares alineados con las clavijas
                 // Lado Izquierdo
                 Positioned(
-                  left: 0,
+                  left: 10,
                   top: 20,
-                  child: _buildTunerButton("4ta. RE", "D", "147Hz", 'D', 3),
+                  child: _buildTunerButton("D", 'D', 3),
                 ),
                 Positioned(
-                  left: 0,
+                  left: 10,
                   top: 70,
-                  child: _buildTunerButton("5ta. LA", "A", "110Hz", 'A', 4),
+                  child: _buildTunerButton("A", 'A', 4),
                 ),
                 Positioned(
-                  left: 0,
-                  bottom: 120,
-                  child: _buildTunerButton("6ta. MI", "E", "82Hz", 'E_low', 5),
+                  left: 10,
+                  bottom: 115,
+                  child: _buildTunerButton("E", 'E_low', 5),
                 ),
 
                 // Lado Derecho
                 Positioned(
-                  right: 0,
+                  right: 10,
                   top: 20,
-                  child: _buildTunerButton("3ra. SOL", "G", "196Hz", 'G', 2),
+                  child: _buildTunerButton("G", 'G', 2),
                 ),
                 Positioned(
-                  right: 0,
+                  right: 10,
                   top: 70,
-                  child: _buildTunerButton("2da. SI", "B", "247Hz", 'B', 1),
+                  child: _buildTunerButton("B", 'B', 1),
                 ),
                 Positioned(
-                  right: 0,
-                  bottom: 120,
-                  child: _buildTunerButton(
-                    "1ra. MI",
-                    "E",
-                    "330Hz",
-                    'E_high',
-                    0,
-                  ),
+                  right: 10,
+                  bottom: 115,
+                  child: _buildTunerButton("E", 'E_high', 0),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(height: 8),
         ],
       ),
     );
   }
 
-  Widget _buildTunerButton(
-    String label,
-    String note,
-    String freq,
-    String audioFile,
-    int index,
-  ) {
+  // Botón circular para cada cuerda
+  Widget _buildTunerButton(String label, String audioFile, int index) {
     final isActive = _selectedString == index;
 
     return GestureDetector(
       onTap: () => _playNote(audioFile, index),
       child: Container(
-        width: 95, // Un poco más ancho para que quepa "4ta. RE"
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        width: 45,
+        height: 45,
         decoration: BoxDecoration(
           color: isActive
               ? AppStyles.primary.withValues(alpha: 0.2)
               : AppStyles.background,
-          borderRadius: BorderRadius.circular(8),
+          shape: BoxShape.circle, // <-- CÍRCULO
           border: Border.all(
-            color: isActive ? AppStyles.primary : Colors.transparent,
-            width: isActive ? 1 : 0,
+            color: isActive
+                ? AppStyles.primary
+                : AppStyles.primary.withValues(alpha: 0.5), // Borde primario
+            width: isActive ? 2 : 1,
           ),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: isActive ? AppStyles.primary : Colors.tealAccent,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    '$note · $freq',
-                    style: TextStyle(
-                      color: isActive ? AppStyles.primary : Colors.white54,
-                      fontSize: 9,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isActive ? AppStyles.primary : Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
         ),
       ),
     );

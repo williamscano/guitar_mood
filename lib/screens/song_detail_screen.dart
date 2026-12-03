@@ -72,58 +72,67 @@ class SongDetailScreen extends StatelessWidget {
             Text(song.artist, style: AppStyles.bodyText),
             AppStyles.bigSeparator,
 
-            // 2. Los Chips de Acordes (CON IMÁGENES GRANDES 80x80)
+            // 2. Los Chips de Acordes (SCROLL HORIZONTAL)
             Text('ACORDES DE LA CANCIÓN', style: AppStyles.subtitle),
             AppStyles.smallSeparator,
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              children: song.chords.map((chord) {
-                return GestureDetector(
-                  onTap: () => _showChordImage(context, chord),
-                  child: Column(
-                    children: [
-                      Container(
-                        height: 80,
-                        width: 80,
-                        decoration: BoxDecoration(
-                          color: AppStyles.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: song.mood.color.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'assets/images/chords/$chord.png',
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) => Icon(
-                              Icons.music_note,
-                              color: AppStyles.textLight,
-                              size: 30,
+
+            SizedBox(
+              height: 110, // Altura para imagen (80) + texto
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: song.chords.map((chord) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 12.0),
+                      child: GestureDetector(
+                        onTap: () => _showChordImage(context, chord),
+                        child: Column(
+                          children: [
+                            Container(
+                              height: 75,
+                              width: 75,
+                              decoration: BoxDecoration(
+                                color: AppStyles.surface,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: song.mood.color.withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.asset(
+                                  'assets/images/chords/$chord.png',
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Icon(
+                                        Icons.music_note,
+                                        color: AppStyles.textLight,
+                                        size: 30,
+                                      ),
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 6),
+                            Text(
+                              chord,
+                              style: TextStyle(
+                                color: song.mood.color,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        chord,
-                        style: TextStyle(
-                          color: song.mood.color,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
+                    );
+                  }).toList(),
+                ),
+              ),
             ),
 
             AppStyles.bigSeparator,
 
-            // 3. LA LETRA CON ACORDES (EN TARJETA OSCURA)
+            // 3. LA LETRA CON ACORDES
             Row(
               children: [
                 Icon(Icons.queue_music, color: song.mood.color, size: 20),
@@ -141,7 +150,7 @@ class SongDetailScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
               ),
-              child: _buildLyrics(context, song.lyrics), // <-- Función original
+              child: _buildLyrics(context, song.lyrics),
             ),
 
             AppStyles.bigSeparator,
@@ -202,7 +211,7 @@ class SongDetailScreen extends StatelessWidget {
   }
 
   // ========================================================
-  // LA FUNCIÓN MÁGICA: Procesa la letra y los acordes (ORIGINAL)
+  // LA FUNCIÓN MÁGICA: Procesa la letra y los acordes
   // ========================================================
   Widget _buildLyrics(BuildContext context, String lyrics) {
     final lines = lyrics.split('\n');
@@ -261,14 +270,14 @@ class SongDetailScreen extends StatelessWidget {
                         style: TextStyle(
                           color: song.mood.color,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14, // <-- Vuelve a 14
+                          fontSize: 14,
                         ),
                       ),
                     ),
                   ),
                   if (lyricsSegment.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2), // <-- Vuelve a 2
+                      padding: const EdgeInsets.only(top: 2),
                       child: Text(lyricsSegment, style: AppStyles.bodyText),
                     ),
                 ],

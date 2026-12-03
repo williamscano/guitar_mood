@@ -109,7 +109,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
 
-            AppStyles.mediumSeparator,
+            AppStyles.smallSeparator,
 
             // 4. Lista de canciones filtradas
             Expanded(

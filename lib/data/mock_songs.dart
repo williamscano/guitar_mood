@@ -10,15 +10,13 @@ final List<Song> mockSongs = [
     chords: ['Em', 'Am', 'B7'],
     mood: Mood.amor,
     imageUrl: 'assets/images/songs/besame.png',
-    lyrics: '''
-[Em]Bésame, bésame[Am]mucho,
+    lyrics: '''[Em]Bésame, bésame[Am]mucho,
 como si fuera esta[B7]noche
 la última[Em]vez.
 [Em]Bésame, bésame[Am]mucho,
 que tengo miedo a [B7]perderte,
 perderte[Em]después.''',
   ),
-
   Song(
     title: 'Perfect',
     artist: 'Ed Sheeran',
@@ -69,6 +67,29 @@ Beautiful and [E7]sweet
 [C] y no sé [G]qué hacer,
 [Am] si no estás [F]conmigo.''',
   ),
+  // NUEVAS DE AMOR
+  Song(
+    title: 'Can\'t Help Falling in Love',
+    artist: 'Elvis Presley',
+    chords: ['C', 'Em', 'Am', 'F', 'G'],
+    mood: Mood.amor,
+    imageUrl: 'assets/images/songs/falling.png',
+    lyrics: '''[C] Wise men [Em] say only [Am] fools rush [F] in
+[C] But [G] I can't [F] help [G] falling in [C] love with [G] you
+[C] Shall I [Em] stay? Would it [Am] be a [F] sin
+[C] If [G] I can't [F] help [G] falling in [C] love with [F] you''',
+  ),
+  Song(
+    title: 'Mariposa Traicionera',
+    artist: 'Maná',
+    chords: ['Am', 'F', 'C', 'G'],
+    mood: Mood.amor,
+    imageUrl: 'assets/images/songs/mariposa.png',
+    lyrics: '''[Am] Mariposa traicionera, [F] de alas negras,
+[C] que te llevas mi amor, [G] y no lo devuelves.
+[Am] Vuela, vuela, [F] no te detengas,
+[C] pero llévame contigo [G] a donde quiera.''',
+  ),
 
   // ==========================================
   // 💔 DESAMOR (Melancolía y Adiós)
@@ -78,7 +99,7 @@ Beautiful and [E7]sweet
     artist: 'Eric Clapton',
     chords: ['A', 'Em', 'Fm'],
     mood: Mood.desamor,
-    imageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/tears.png',
     lyrics: '''[A] Would you know my name
 [Em] If I saw you in heaven?
 [Fm] Would it be the same
@@ -89,7 +110,7 @@ Beautiful and [E7]sweet
     artist: 'Adele',
     chords: ['C', 'G', 'Am', 'F'],
     mood: Mood.desamor,
-    imageUrl: 'https://images.unsplash.com/photo-1575395372205-8951fc17c2fb?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    imageUrl: 'assets/images/songs/someone.png',
     lyrics: '''[C] I heard that you're settled down
 [G] That you found a girl and you're married now
 [Am] I heard that your dreams came true
@@ -100,7 +121,7 @@ Beautiful and [E7]sweet
     artist: 'Luis Miguel',
     chords: ['C', 'Am', 'F', 'G'],
     mood: Mood.desamor,
-    imageUrl: 'https://images.unsplash.com/photo-1780580940878-248a6ad4b626?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    imageUrl: 'assets/images/songs/incondicional.png',
     lyrics: '''[C] Tú, la misma de ayer,
 [Am] la incondicional, la que no espera nada,
 [F] la que se queda en silencio,
@@ -111,11 +132,45 @@ Beautiful and [E7]sweet
     artist: 'Radiohead',
     chords: ['G', 'B', 'C', 'Cm'],
     mood: Mood.desamor,
-    imageUrl: 'https://images.unsplash.com/photo-1520694478166-daaaaec95b69?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/creep.png',
     lyrics: '''[G] When you were here before,
 [B] Couldn't look you in the eye.
 [C] You're just like an angel,
 [Cm] Your skin makes me cry.''',
+  ),
+  // NUEVAS DE DESAMOR
+  Song(
+    title: 'Fix You',
+    artist: 'Coldplay',
+    chords: ['C', 'Em', 'Am', 'G'],
+    mood: Mood.desamor,
+    imageUrl: 'assets/images/songs/fixyou.png',
+    lyrics: '''[C] When you try your best but you don't succeed
+[Em] When you get what you want but not what you need
+[Am] When you feel so tired but you can't sleep
+[G] Stuck in reverse''',
+  ),
+  Song(
+    title: 'El Triste',
+    artist: 'José José',
+    chords: ['Am', 'Dm', 'G', 'C'],
+    mood: Mood.desamor,
+    imageUrl: 'assets/images/songs/triste.png',
+    lyrics: '''[Am] Qué triste fue decirnos adiós,
+[Dm] cuando nos adorábamos más.
+[G] Hasta la golondrina emigró,
+[C] presagiando el final.''',
+  ),
+  Song(
+    title: 'Hurt',
+    artist: 'Johnny Cash',
+    chords: ['Am', 'C', 'D', 'G'],
+    mood: Mood.desamor,
+    imageUrl: 'assets/images/songs/hurt.png',
+    lyrics: '''[Am] I hurt myself today
+[C] To see if I still feel
+[D] I focus on the pain
+[G] The only thing that's real''',
   ),
 
   // ==========================================
@@ -126,7 +181,7 @@ Beautiful and [E7]sweet
     artist: 'Maná',
     chords: ['G', 'D', 'C', 'Em'],
     mood: Mood.pasion,
-    imageUrl: 'https://images.unsplash.com/photo-1483513208063-7ae9315481fa?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    imageUrl: 'assets/images/songs/rayando.png',
     lyrics: '''[G] Rayando el sol, me voy acercando,
 [D] y cada paso que doy es un latido.
 [C] Siento que el viento me empuja,
@@ -137,7 +192,7 @@ Beautiful and [E7]sweet
     artist: 'Soda Stereo',
     chords: ['Bm', 'G', 'D', 'A'],
     mood: Mood.pasion,
-    imageUrl: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/musicaligera.png',
     lyrics: '''[Bm] Ella usó un vestido rojo,
 [G] y el ritmo de la música ligera.
 [D] Todos bailaban sin parar,
@@ -148,7 +203,7 @@ Beautiful and [E7]sweet
     artist: 'Ritchie Valens',
     chords: ['C', 'F', 'G'],
     mood: Mood.pasion,
-    imageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/bamba.png',
     lyrics: '''[C] Para bailar la bamba,
 [F] para bailar la bamba,
 [G] se necesita una poca de gracia,
@@ -159,11 +214,45 @@ Beautiful and [E7]sweet
     artist: 'Oasis',
     chords: ['E7', 'G', 'D', 'A7'],
     mood: Mood.pasion,
-    imageUrl: 'https://images.unsplash.com/photo-1461784121038-f088ca1e7714?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/wonderwall.png',
     lyrics: '''[E7] Today is gonna be the day
 [G] That they're gonna throw it back to you,
 [D] By now you should've somehow
 [A7] Realized what you gotta do.''',
+  ),
+  // NUEVAS DE PASIÓN
+  Song(
+    title: 'Livin\' on a Prayer',
+    artist: 'Bon Jovi',
+    chords: ['Em', 'C', 'D', 'G'],
+    mood: Mood.pasion,
+    imageUrl: 'assets/images/songs/prayer.png',
+    lyrics: '''[Em] Once upon a time not so long ago
+[C] Tommy used to work on the docks
+[D] Union's been on strike, he's down on his luck
+[G] It's tough, so tough''',
+  ),
+  Song(
+    title: 'La Camisa Negra',
+    artist: 'Juanes',
+    chords: ['Am', 'G', 'F', 'E7'],
+    mood: Mood.pasion,
+    imageUrl: 'assets/images/songs/camisa.png',
+    lyrics: '''[Am] Tengo la camisa negra
+[G] porque negra tengo el alma
+[F] y no me importa la muerte
+[E7] porque ahora tengo tu amor''',
+  ),
+  Song(
+    title: 'Smells Like Teen Spirit',
+    artist: 'Nirvana',
+    chords: ['F', 'B', 'A', 'D'],
+    mood: Mood.pasion,
+    imageUrl: 'assets/images/songs/teenspirit.png',
+    lyrics: '''[F] Load up on guns, bring your friends
+[B] It's fun to lose and to pretend
+[A] She's over-bored and self-assured
+[D] Oh no, I know a dirty word''',
   ),
 
   // ==========================================
@@ -174,7 +263,7 @@ Beautiful and [E7]sweet
     artist: 'Vance Joy',
     chords: ['Am', 'G', 'C'],
     mood: Mood.calma,
-    imageUrl: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/riptide.png',
     lyrics: '''[Am] I was scared of dentists and the dark,
 [G] I was scared of pretty girls and starting conversations.
 [C] Oh, all my friends are turning green,
@@ -185,7 +274,7 @@ Beautiful and [E7]sweet
     artist: 'Petit Biscuit',
     chords: ['Em', 'C', 'G', 'D'],
     mood: Mood.calma,
-    imageUrl: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/sunset.png',
     lyrics: '''[Em] (Instrumental)
 [C] (Instrumental)
 [G] (Instrumental)
@@ -197,7 +286,7 @@ Beautiful and [E7]sweet
     artist: 'Angus & Julia Stone',
     chords: ['C', 'G', 'Am', 'F'],
     mood: Mood.calma,
-    imageUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/bigjet.png',
     lyrics: '''[C] She said, "Hello, mister, pleased to meet ya"
 [G] I wanna hold her, I wanna kiss her
 [Am] She smelled of daisies, she smelled of daisies
@@ -208,10 +297,44 @@ Beautiful and [E7]sweet
     artist: 'Bon Iver',
     chords: ['C', 'Em', 'Am', 'G'],
     mood: Mood.calma,
-    imageUrl: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=200&auto=format&fit=crop',
+    imageUrl: 'assets/images/songs/holocene.png',
     lyrics: '''[C] And at once I knew, I was not magnificent
 [Em] Strayed above the highway aisle
 [Am] Jagged vacance, thick with ice
 [G] And I could see for miles, miles, miles''',
+  ),
+  // NUEVAS DE CALMA
+  Song(
+    title: 'Bloom',
+    artist: 'The Paper Kites',
+    chords: ['C', 'G', 'Am', 'F'],
+    mood: Mood.calma,
+    imageUrl: 'assets/images/songs/bloom.png',
+    lyrics: '''[C] In the morning when I wake
+[G] And the sun is coming through
+[Am] Oh, you fill my lungs with sweetness
+[F] And you fill my head with you''',
+  ),
+  Song(
+    title: 'Sofía',
+    artist: 'Álvaro Soler',
+    chords: ['C', 'G', 'Am', 'F'],
+    mood: Mood.calma,
+    imageUrl: 'assets/images/songs/sofia.png',
+    lyrics: '''[C] Sofía, [G] sueña con un mundo mejor
+[Am] Sofía, [F] quiere que la dejen en paz
+[C] Y no [G] entiende de razones
+[Am] ni de [F] guerras ni de balas''',
+  ),
+  Song(
+    title: 'Yellow',
+    artist: 'Coldplay',
+    chords: ['C', 'G', 'F', 'Am'],
+    mood: Mood.calma,
+    imageUrl: 'assets/images/songs/yellow.png',
+    lyrics: '''[C] Look at the stars, [G] look how they shine for you
+[F] And everything you do, [Am] yeah, they were all yellow
+[C] I came along, [G] I wrote a song for you
+[F] And all the things you do, [Am] and it was called Yellow''',
   ),
 ];
