@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guitar_mood/data/favorites_manager.dart';
 import 'package:guitar_mood/screens/song_detail_screen.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
+import 'package:guitar_mood/widgets/app_header.dart';
 import 'package:guitar_mood/widgets/practice_card.dart';
 
 class FavoritesScreen extends StatelessWidget {
@@ -9,7 +10,6 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ListenableBuilder se encarga de escuchar si el gestor avisa de un cambio (notifyListeners)
     return ListenableBuilder(
       listenable: favoritesManager,
       builder: (context, child) {
@@ -20,130 +20,77 @@ class FavoritesScreen extends StatelessWidget {
           child: SafeArea(
             child: favoriteSongs.isEmpty
                 ? _buildEmptyState()
-                : SingleChildScrollView(
-                    padding: AppStyles.screenPadding,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 1. Cabecera
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                : Column(
+                    children: [
+                      // 1. CABECERA FIJA
+                      Padding(
+                        padding: AppStyles.screenPadding,
+                        child: Column(
                           children: [
-                            Text('Mis Favoritas', style: AppStyles.titleLarge),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppStyles.surface,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '${favoriteSongs.length} temas',
-                                style: AppStyles.subtitle,
-                              ),
+                            const AppHeader(sectionTitle: 'FAVORITOS'),
+                            AppStyles.mediumSeparator,
+
+                            // Título y Chip
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Envolvemos el texto en Expanded para que no desborde
+                                Expanded(
+                                  child: Text(
+                                    'Lista de Canciones Favoritas',
+                                    style: AppStyles.titleMedium,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(
+                                  width: 8,
+                                ), // Espacio entre texto y chip
+                                // Chip de número de temas
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppStyles.surface,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    '${favoriteSongs.length} temas',
+                                    style: AppStyles.subtitle,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        AppStyles.smallSeparator,
-                        Text(
-                          'Canciones guardadas para practicar a tu ritmo',
-                          style: AppStyles.bodyText,
-                        ),
-                        AppStyles.bigSeparator,
+                      ),
+                      AppStyles.smallSeparator,
 
-                        // 2. Tarjeta de Racha (Simulada)
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: AppStyles.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: AppStyles.primary.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.local_fire_department,
-                                    color: AppStyles.primary,
-                                    size: 30,
+                      // 2. LISTA CON SCROLL
+                      Expanded(
+                        child: ListView.builder(
+                          padding: AppStyles.screenPadding,
+                          itemCount: favoriteSongs.length,
+                          itemBuilder: (context, index) {
+                            final song = favoriteSongs[index];
+                            return PracticeCard(
+                              song: song,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        SongDetailScreen(song: song),
                                   ),
-                                  AppStyles.smallSeparator,
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Racha de 5 días',
-                                          style: AppStyles.titleMedium,
-                                        ),
-                                        Text(
-                                          'Meta: Practica 30 min hoy',
-                                          style: AppStyles.subtitle,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const Icon(
-                                    Icons.timer,
-                                    color: AppStyles.textLight,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text('22m', style: AppStyles.subtitle),
-                                ],
-                              ),
-                              AppStyles.mediumSeparator,
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: 0.7,
-                                  backgroundColor: AppStyles.background,
-                                  color: AppStyles.primary,
-                                  minHeight: 8,
-                                ),
-                              ),
-                            ],
-                          ),
+                                );
+                              },
+                            );
+                          },
                         ),
-                        AppStyles.bigSeparator,
-
-                        // 3. Lista de Práctica Activa
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Lista de Práctica Activa',
-                              style: AppStyles.titleMedium,
-                            ),
-                            Text('ÚLTIMA PRÁCTICA', style: AppStyles.subtitle),
-                          ],
-                        ),
-                        AppStyles.mediumSeparator,
-
-                        // Mostramos las tarjetas
-                        ...favoriteSongs.map((song) {
-                          return PracticeCard(
-                            song: song,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      SongDetailScreen(song: song),
-                                ),
-                              );
-                            },
-                          );
-                        }),
-                        AppStyles.bigSeparator,
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
           ),
         );

@@ -4,11 +4,11 @@ import 'package:guitar_mood/models/song.dart';
 import 'package:guitar_mood/screens/login_screen.dart';
 import 'package:guitar_mood/screens/main_screen.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
+import 'package:guitar_mood/widgets/app_header.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
-  // Función auxiliar para contar canciones por ánimo
   int _getSongCount(Mood mood) {
     return mockSongs.where((song) => song.mood == mood).length;
   }
@@ -27,108 +27,36 @@ class WelcomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 // 1. HEADER
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.music_note,
-                          color: AppStyles.primary,
-                          size: 30,
-                        ),
-                        AppStyles.smallSeparator,
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'GuitarMood',
-                              style: AppStyles.titleMedium.copyWith(
-                                color: AppStyles.primary,
-                              ),
-                            ),
-                            const Text(
-                              'ACOUSTIC NOIR',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: AppStyles.textStrong,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppStyles.surface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppStyles.primary.withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.graphic_eq,
-                            color: AppStyles.primary,
-                            size: 16,
-                          ),
-                          AppStyles.smallSeparator,
-                          Text(
-                            '440 Hz',
-                            style: AppStyles.subtitle.copyWith(
-                              color: AppStyles.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                const AppHeader(sectionTitle: 'EMOTIONAL CHORDS'),
                 AppStyles.bigSeparator,
-                const SizedBox(height: 20),
+                const SizedBox(height: 40),
 
                 // 2. GRÁFICO CENTRAL
-                SizedBox(
-                  height: 320,
+                Container(
+                  height: 340,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppStyles.surface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: AppStyles.primary.withValues(alpha: 0.3),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Fondo circular gigante y sutil
-                      Container(
-                        width: 260,
-                        height: 260,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppStyles.surface.withValues(alpha: 0.3),
-                          border: Border.all(color: Colors.white10, width: 1),
-                        ),
-                      ),
-
-                      // Resplandor central
-                      Container(
-                        width: 240,
-                        height: 240,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              AppStyles.primary.withValues(alpha: 0.1),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // Chips de Ánimo
+                      // Chips de Ánimos
                       Positioned(
-                        top: 0,
-                        left: 0,
+                        top: 20,
+                        left: 20,
                         child: _buildMoodChip(
                           'Amor',
                           '${_getSongCount(Mood.amor)} temas',
@@ -137,8 +65,8 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        top: 0,
-                        right: 0,
+                        top: 20,
+                        right: 20,
                         child: _buildMoodChip(
                           'Desamor',
                           '${_getSongCount(Mood.desamor)} temas',
@@ -147,8 +75,8 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        bottom: 0,
-                        left: 0,
+                        bottom: 20,
+                        left: 20,
                         child: _buildMoodChip(
                           'Pasión',
                           '${_getSongCount(Mood.pasion)} temas',
@@ -157,8 +85,8 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        bottom: 0,
-                        right: 0,
+                        bottom: 20,
+                        right: 20,
                         child: _buildMoodChip(
                           'Calma',
                           '${_getSongCount(Mood.calma)} temas',
@@ -167,9 +95,10 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
 
-                      // Círculo Central
+                      // Círculo Central con el Logo
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        width: 140,
+                        height: 140,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: AppStyles.background,
@@ -185,57 +114,68 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.album,
-                          color: AppStyles.primary,
-                          size: 35,
+                        child: ClipOval(
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Image.asset(
+                              'assets/images/logo/logo_guitarmood.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(
+                                    Icons.music_note,
+                                    color: AppStyles.primary,
+                                    size: 50,
+                                  ),
+                            ),
+                          ),
                         ),
                       ),
 
                       // Badge "Vibra en tu tono"
-                      Positioned(
-                        bottom: 70,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppStyles.surface,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppStyles.primary.withValues(alpha: 0.5),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: Colors.greenAccent,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Vibra en tu tono',
-                                style: AppStyles.subtitle.copyWith(
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      // Positioned(
+                      //   bottom: 80,
+                      //   child: Container(
+                      //     padding: const EdgeInsets.symmetric(
+                      //       horizontal: 16,
+                      //       vertical: 6,
+                      //     ),
+                      //     decoration: BoxDecoration(
+                      //       color: AppStyles.background,
+                      //       borderRadius: BorderRadius.circular(20),
+                      //       border: Border.all(
+                      //         color: AppStyles.primary.withValues(alpha: 0.5),
+                      //       ),
+                      //     ),
+                      //     child: Row(
+                      //       mainAxisSize: MainAxisSize.min,
+                      //       children: [
+                      //         Container(
+                      //           width: 8,
+                      //           height: 8,
+                      //           decoration: const BoxDecoration(
+                      //             color: Colors.greenAccent,
+                      //             shape: BoxShape.circle,
+                      //           ),
+                      //         ),
+                      //         const SizedBox(width: 8),
+                      //         Text(
+                      //           'Vibra en tu tono',
+                      //           style: AppStyles.subtitle.copyWith(
+                      //             color: AppStyles.textStrong,
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
 
                 AppStyles.bigSeparator,
                 const SizedBox(height: 20),
-                // 3. TEXTOS PRINCIPALES
+
+                // 3. TEXTOS PRINCIPALES (El eslogan)
                 RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
@@ -257,6 +197,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
                 AppStyles.bigSeparator,
+
                 // 4. BOTONES
                 SizedBox(
                   width: double.infinity,
@@ -304,9 +245,22 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const Text(
-                    'Explorar catálogo como invitado >',
-                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  child: RichText(
+                    text: TextSpan(
+                      style: TextStyle(
+                        color: AppStyles.textRegular,
+                        fontSize: 12,
+                      ),
+                      children: [
+                        const TextSpan(text: 'Explorar catálogo como '),
+                        const TextSpan(
+                          text: 'invitado',
+                          style: TextStyle(
+                            decoration: TextDecoration.underline, // Subrayado
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -318,7 +272,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 
   // ========================================================
-  // FUNCIÓN AUXILIAR PARA LOS CHIPS (MÁS COMPACTOS)
+  // FUNCIÓN AUXILIAR PARA LOS CHIPS
   // ========================================================
   Widget _buildMoodChip(
     String title,
@@ -327,6 +281,7 @@ class WelcomeScreen extends StatelessWidget {
     Color color,
   ) {
     return Container(
+      width: 120,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: AppStyles.surface,
@@ -347,8 +302,8 @@ class WelcomeScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AppStyles.titleMedium.copyWith(fontSize: 13)),
-              Text(count, style: AppStyles.subtitle.copyWith(fontSize: 9)),
+              Text(title, style: AppStyles.titleMedium.copyWith(fontSize: 16)),
+              Text(count, style: AppStyles.subtitle.copyWith(fontSize: 12)),
             ],
           ),
         ],

@@ -19,7 +19,7 @@ class TunerScreen extends StatelessWidget {
       body: const Center(
         child: Padding(
           padding: EdgeInsets.all(16.0),
-          child: TunerCard(), // Reutilizamos el widget que ya tienes
+          child: TunerCard(), // Reutilizamos widget
         ),
       ),
     );

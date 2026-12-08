@@ -4,6 +4,7 @@ import 'package:guitar_mood/data/chord_images.dart';
 import 'package:guitar_mood/data/favorites_manager.dart';
 import 'package:guitar_mood/models/song.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
+import 'package:share_plus/share_plus.dart';
 
 class SongDetailScreen extends StatelessWidget {
   final Song song;
@@ -18,8 +19,37 @@ class SongDetailScreen extends StatelessWidget {
         backgroundColor: AppStyles.background,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: Text('Detalle Canción', style: AppStyles.titleMedium),
+        title: Text(song.title, style: AppStyles.titleMedium),
         actions: [
+          // 1. BOTÓN COMPARTIR
+          IconButton(
+            onPressed: () {
+              // Compartimos el título, artista y los acordes
+              Share.share(
+                '¡Mira esta canción en GuitarMood! 🎸\n'
+                '${song.title} - ${song.artist}\n'
+                'Acordes: ${song.chords.join(", ")}\n'
+                'Ánimo: ${song.mood.displayName}',
+                subject: 'Canción en GuitarMood',
+              );
+            },
+            icon: Icon(Icons.share, color: song.mood.color),
+          ),
+
+          // 2. BOTÓN DESCARGAR (Simulado por ahora)
+          IconButton(
+            onPressed: () {
+              // Aquí irá la lógica de descarga real (guardar en el almacenamiento del móvil)
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Descargando "${song.title}"...'),
+                  backgroundColor: song.mood.color,
+                ),
+              );
+            },
+            icon: Icon(Icons.download, color: song.mood.color),
+          ),
+          //3. BOTÓN FAVORITOS
           ListenableBuilder(
             listenable: favoritesManager,
             builder: (context, child) {
@@ -178,8 +208,9 @@ class SongDetailScreen extends StatelessWidget {
                       );
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text('¡Ya dominas esta canción al 100%!'),
+                          backgroundColor: song.mood.color,
                         ),
                       );
                     }
@@ -225,7 +256,7 @@ class SongDetailScreen extends StatelessWidget {
         if (chordMatches.isEmpty) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: Text(line, style: AppStyles.bodyText),
+            child: Text(line, style: AppStyles.titleMedium),
           );
         }
 
@@ -235,7 +266,7 @@ class SongDetailScreen extends StatelessWidget {
           lineWidgets.add(
             Padding(
               padding: const EdgeInsets.only(top: 16, right: 4),
-              child: Text(leadingLyrics, style: AppStyles.bodyText),
+              child: Text(leadingLyrics, style: AppStyles.titleMedium),
             ),
           );
         }
@@ -245,7 +276,7 @@ class SongDetailScreen extends StatelessWidget {
           final lyricsEnd = index + 1 < chordMatches.length
               ? chordMatches[index + 1].start
               : line.length;
-          final lyricsSegment = line.substring(match.end, lyricsEnd);
+          final lyricsSegment = line.substring(match.end, lyricsEnd).trim();
 
           lineWidgets.add(
             Padding(
@@ -270,7 +301,7 @@ class SongDetailScreen extends StatelessWidget {
                         style: TextStyle(
                           color: song.mood.color,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: AppStyles.bodyText.fontSize,
                         ),
                       ),
                     ),
@@ -278,7 +309,7 @@ class SongDetailScreen extends StatelessWidget {
                   if (lyricsSegment.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(lyricsSegment, style: AppStyles.bodyText),
+                      child: Text(lyricsSegment, style: AppStyles.titleMedium),
                     ),
                 ],
               ),
@@ -300,11 +331,13 @@ class SongDetailScreen extends StatelessWidget {
   }
 
   // ========================================================
-  // LA FUNCIÓN DEL BOTTOM SHEET + AUDIO + ICONO DE PLAY
+  // LA FUNCIÓN DEL BOTTOM SHEET + AUDIO + EFECTO VISUAL
   // ========================================================
   void _showChordImage(BuildContext context, String chordName) {
     final imagePath = chordImages[chordName];
     final audioPlayer = AudioPlayer();
+
+    final ValueNotifier<bool> isPlaying = ValueNotifier(false);
 
     if (imagePath == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -316,109 +349,155 @@ class SongDetailScreen extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          height: 350,
-          decoration: const BoxDecoration(
-            color: AppStyles.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            children: [
-              Container(
-                margin: const EdgeInsets.only(top: 12, bottom: 20),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppStyles.textLight,
-                  borderRadius: BorderRadius.circular(2),
+      builder: (modalContext) {
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
+            height: 300,
+            width: 320,
+            decoration: const BoxDecoration(
+              color: AppStyles.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(top: 12, bottom: 20),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppStyles.textLight,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              Text(
-                'Acorde: $chordName',
-                style: AppStyles.titleLarge.copyWith(color: song.mood.color),
-              ),
-              const SizedBox(height: 20),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () async {
-                    try {
-                      await audioPlayer.play(
-                        AssetSource('audio/$chordName.mp3'),
-                      );
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'No se pudo reproducir el audio de $chordName',
-                            ),
-                          ),
-                        );
-                      }
-                    }
-                  },
-                  child: Stack(
-                    alignment: Alignment.bottomCenter,
-                    children: [
-                      Image.asset(
-                        imagePath,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.music_note,
-                                  size: 80,
-                                  color: AppStyles.primary,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Gráfico del acorde $chordName',
-                                  style: AppStyles.subtitle,
-                                ),
-                                Text(
-                                  '(Añade la imagen en $imagePath)',
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey,
+                Text(
+                  'Acorde: $chordName',
+                  style: AppStyles.titleLarge.copyWith(color: song.mood.color),
+                ),
+                const SizedBox(height: 20),
+                Expanded(
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: isPlaying,
+                    builder: (context, playing, child) {
+                      return GestureDetector(
+                        onTap: () async {
+                          isPlaying.value = true;
+
+                          try {
+                            await audioPlayer.play(
+                              AssetSource('audio/$chordName.mp3'),
+                            );
+                          } catch (e) {
+                            // 1. Cerramos el modal PRIMERO
+                            if (modalContext.mounted) {
+                              Navigator.pop(modalContext);
+                            }
+
+                            // 2. Mostramos el SnackBar en la pantalla principal
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'No se pudo reproducir el acorde $chordName',
                                   ),
+                                  backgroundColor: song.mood.color,
+                                  behavior: SnackBarBehavior.floating,
+                                  margin: const EdgeInsets.all(16),
                                 ),
-                              ],
-                            ),
+                              );
+                            }
+                            return; // Salimos para no ejecutar el Future.delayed
+                          }
+
+                          Future.delayed(
+                            const Duration(milliseconds: 1500),
+                            () {
+                              if (modalContext.mounted) {
+                                isPlaying.value = false;
+                              }
+                            },
                           );
                         },
-                      ),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
-                          shape: BoxShape.circle,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          decoration: BoxDecoration(
+                            color: playing
+                                ? song.mood.color.withValues(alpha: 0.15)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Stack(
+                            alignment: Alignment.bottomCenter,
+                            children: [
+                              Image.asset(
+                                imagePath,
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.music_note,
+                                          size: 80,
+                                          color: AppStyles.primary,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          'Gráfico del acorde $chordName',
+                                          style: AppStyles.subtitle,
+                                        ),
+                                        Text(
+                                          '(Añade la imagen en $imagePath)',
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                              AnimatedScale(
+                                scale: playing ? 1.2 : 1.0,
+                                duration: const Duration(milliseconds: 300),
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: playing
+                                        ? song.mood.color.withValues(alpha: 0.3)
+                                        : Colors.black.withValues(alpha: 0.6),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: song.mood.color,
+                                    size: 40,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Icon(
-                          Icons.play_arrow_rounded,
-                          color: song.mood.color,
-                          size: 40,
-                        ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 24.0, top: 12.0),
-                child: Text(
-                  'Toca para escuchar el acorde',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                    fontStyle: FontStyle.italic,
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 24.0, top: 12.0),
+                  child: Text(
+                    'Toca para escuchar el acorde',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

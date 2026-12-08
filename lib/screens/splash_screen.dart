@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 // import 'package:guitar_mood/screens/welcome_screen.dart';
-import 'package:guitar_mood/screens/auth_gate.dart'; 
+import 'package:guitar_mood/screens/auth_gate.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -19,8 +19,8 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _startSplashTimer() {
-    // Esperamos 2.5 segundos y navegamos a Autgate
-    Future.delayed(const Duration(milliseconds: 2500), () {
+    // Esperamos 2 segundos y navegamos a Autgate
+    Future.delayed(const Duration(milliseconds: 2000), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
@@ -40,26 +40,41 @@ class _SplashScreenState extends State<SplashScreen> {
           children: [
             // Logo o Icono de la app
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppStyles.surface,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppStyles.primary.withValues(alpha: 0.2),
-                    blurRadius: 20,
-                    spreadRadius: 5,
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.music_note,
-                size: 80,
-                color: AppStyles.primary,
-              ),
-            ),
+                        width: 140,
+                        height: 140,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppStyles.surface,
+                          border: Border.all(
+                            color: AppStyles.primary,
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppStyles.primary.withValues(alpha: 0.2),
+                              blurRadius: 20,
+                              spreadRadius: 5,
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Image.asset(
+                              'assets/images/logo/logo_guitarmood.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(
+                                    Icons.music_note,
+                                    color: AppStyles.primary,
+                                    size: 50,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
             AppStyles.bigSeparator,
-            
+
             // Nombre de la app
             Text(
               'GuitarMood',
@@ -73,10 +88,10 @@ class _SplashScreenState extends State<SplashScreen> {
               'Encuentra tu vibra musical',
               style: AppStyles.subtitle.copyWith(fontSize: 14),
             ),
-            
+
             AppStyles.bigSeparator,
             AppStyles.bigSeparator,
-            
+
             // Indicador de carga
             const CircularProgressIndicator(
               color: AppStyles.primary,

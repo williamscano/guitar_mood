@@ -12,7 +12,7 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        // Mientras carga, mostramos un indicador
+        // Mientras carga, mostramos indicador
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             backgroundColor: AppStyles.background,
@@ -27,7 +27,7 @@ class AuthGate extends StatelessWidget {
           return const MainScreen();
         }
 
-        // Si no hay usuario, mostramos la pantalla de bienvenida
+        // Si no hay usuario, mostramos pantalla de bienvenida
         return const WelcomeScreen();
       },
     );

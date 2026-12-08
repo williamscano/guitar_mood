@@ -124,7 +124,7 @@ class _TunerCardState extends State<TunerCard> {
                   ),
                 ),
 
-                // Chips circulares alineados con las clavijas
+                // Chips circulares alineados con clavijas
                 // Lado Izquierdo
                 Positioned(
                   left: 10,
@@ -179,11 +179,11 @@ class _TunerCardState extends State<TunerCard> {
           color: isActive
               ? AppStyles.primary.withValues(alpha: 0.2)
               : AppStyles.background,
-          shape: BoxShape.circle, // <-- CÍRCULO
+          shape: BoxShape.circle,
           border: Border.all(
             color: isActive
                 ? AppStyles.primary
-                : AppStyles.primary.withValues(alpha: 0.5), // Borde primario
+                : AppStyles.primary.withValues(alpha: 0.5),
             width: isActive ? 2 : 1,
           ),
         ),

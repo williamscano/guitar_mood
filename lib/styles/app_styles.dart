@@ -31,7 +31,7 @@ class AppStyles {
 
   // 5. TEXTOS
   static const TextStyle titleLarge = TextStyle(
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: FontWeight.bold,
     color: textStrong,
   );

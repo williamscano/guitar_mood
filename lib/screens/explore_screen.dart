@@ -93,8 +93,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
 
-            AppStyles.mediumSeparator,
-
             // 3. FILA DE CHIPS DE ÁNIMO
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,

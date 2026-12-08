@@ -1,32 +1,47 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 
 class AppHeader extends StatelessWidget {
-  final String sectionTitle; // "ÁNIMOS", "EXPLORAR", "FAVORITOS", "PERFIL"
+  final String sectionTitle;
 
   const AppHeader({super.key, required this.sectionTitle});
 
   @override
   Widget build(BuildContext context) {
+    // 1. Obtenemos el usuario actual
+    final user = FirebaseAuth.instance.currentUser;
+
+    // 2. Lógica para las iniciales
+    final String email = user?.email ?? '';
+    final String userName = email.split('@').first;
+    final String initials = userName.length >= 2
+        ? userName.substring(0, 2).toUpperCase()
+        : userName.toUpperCase();
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // 1. LOGO CONVERTIDO EN BOTÓN
+        // LOGO - BOTÓN
         Builder(
           builder: (context) => GestureDetector(
             onTap: () {
-              // Abre el menú lateral
               Scaffold.of(context).openDrawer();
             },
-            // Usamos InkWell para que tenga un efecto visual al tocar
             child: InkWell(
               borderRadius: BorderRadius.circular(8),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.music_note,
-                    color: AppStyles.primary,
-                    size: 30,
+                  Image.asset(
+                    'assets/images/logo/logo_guitarmood.png',
+                    width: 50,
+                    height: 50,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.music_note,
+                      color: AppStyles.primary,
+                      size: 50,
+                    ),
                   ),
                   AppStyles.smallSeparator,
                   Column(
@@ -34,7 +49,7 @@ class AppHeader extends StatelessWidget {
                     children: [
                       Text(
                         'GuitarMood',
-                        style: AppStyles.titleMedium.copyWith(
+                        style: AppStyles.titleLarge.copyWith(
                           color: AppStyles.primary,
                         ),
                       ),
@@ -54,10 +69,9 @@ class AppHeader extends StatelessWidget {
           ),
         ),
 
-        // 2. Chip de 440Hz + Avatar
+        // 2. Chip + Avatar
         Row(
           children: [
-            // El chip de 440 Hz
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
@@ -86,9 +100,21 @@ class AppHeader extends StatelessWidget {
             ),
 
             AppStyles.smallSeparator,
+
+            // 3. AVATAR DINÁMICO
             CircleAvatar(
               backgroundColor: AppStyles.surface,
-              child: const Icon(Icons.person, color: AppStyles.primary),
+              // Si hay usuario logueado, mostramos iniciales sino icono
+              child: user != null
+                  ? Text(
+                      initials,
+                      style: const TextStyle(
+                        color: AppStyles.primary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    )
+                  : const Icon(Icons.person, color: AppStyles.primary),
             ),
           ],
         ),
