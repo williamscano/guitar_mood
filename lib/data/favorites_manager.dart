@@ -1,121 +1,187 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:guitar_mood/data/mock_songs.dart';
 import 'package:guitar_mood/models/song.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class FavoritesManager extends ChangeNotifier {
-  // Lista de canciones favoritas
+  // ========================================================
+  // ESTADO EN MEMORIA (lo que leen las pantallas)
+  // ========================================================
   final List<Song> _favoriteSongs = [];
-  List<Song> get favoriteSongs => _favoriteSongs;
+  List<Song> get favoriteSongs => List.unmodifiable(_favoriteSongs);
 
-  //Mapa para guardar el progreso de cada canción
   final Map<String, int> _progressMap = {};
-  Map<String, int> get progressMap => _progressMap;
+  Map<String, int> get progressMap => Map.unmodifiable(_progressMap);
 
-  // Constructor: Carga los favoritos al iniciar la app
-  FavoritesManager() {
-    _loadFavorites();
-    _loadProgress();
+  // ========================================================
+  // FIRESTORE + AUTH
+  // ========================================================
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _sub;
+  String? _currentUid;
+
+  // ========================================================
+  // BIND AL USUARIO ACTUAL
+  // Llamar al arrancar la app y cada vez que cambie el usuario
+  // ========================================================
+  void bindToCurrentUser() {
+    final uid = _auth.currentUser?.uid;
+
+    // Si ya está bindeado al mismo usuario, no hacemos nada
+    if (uid == _currentUid) return;
+
+    _sub?.cancel();
+    _sub = null;
+    _currentUid = uid;
+
+    // Limpiamos el estado anterior (importante al cambiar de cuenta)
+    _favoriteSongs.clear();
+    _progressMap.clear();
+    notifyListeners();
+
+    // Sin usuario logueado → no hay favoritos que cargar
+    if (uid == null) return;
+
+    // Escuchamos en tiempo real la subcolección del usuario
+    _sub = _db
+        .collection('users')
+        .doc(uid)
+        .collection('favorites')
+        .snapshots()
+        .listen((snapshot) {
+          _favoriteSongs.clear();
+          _progressMap.clear();
+
+          for (final doc in snapshot.docs) {
+            final data = doc.data();
+            final song = Song(
+              id: doc.id,
+              title: data['title'] ?? '',
+              artist: data['artist'] ?? '',
+              chords: List<String>.from(data['chords'] ?? []),
+              mood: Mood.values.firstWhere(
+                (m) => m.name == data['mood'],
+                orElse: () => Mood.amor,
+              ),
+              imageUrl: data['imageUrl'] ?? '',
+              lyrics: data['lyrics'] ?? '',
+              level: data['level'] ?? 'Principiante',
+              progressPercentage: (data['progress'] as num?)?.toInt() ?? 0,
+            );
+
+            _favoriteSongs.add(song);
+            _progressMap[doc.id] = song.progressPercentage;
+          }
+
+          notifyListeners();
+        });
   }
 
-  // Verificar si una canción es favorita
+  /// Limpieza manual (opcional, al hacer logout)
+  void unbind() {
+    _sub?.cancel();
+    _sub = null;
+    _currentUid = null;
+    _favoriteSongs.clear();
+    _progressMap.clear();
+    notifyListeners();
+  }
+
+  // ========================================================
+  // API PÚBLICA
+  // ========================================================
+
   bool isFavorite(Song song) {
-    return _favoriteSongs.any((s) => s.title == song.title);
+    return _favoriteSongs.any((s) => s.id == song.id);
   }
 
-  // Añadir o quitar de favoritos y guardar
-  void toggleFavorite(Song song) async {
-    if (isFavorite(song)) {
-      _favoriteSongs.removeWhere((s) => s.title == song.title);
-    } else {
-      _favoriteSongs.add(song);
-    }
-    notifyListeners(); // Actualiza la UI
-    await _saveFavorites(); // Guarda en el disco
-  }
-
-  // ========================================================
-  // PERSISTENCIA CON SharedPreferences
-  // ========================================================
-  // Obtener el progreso de una canción específica
   int getProgress(Song song) {
-    return _progressMap[song.title] ?? song.progressPercentage;
+    return _progressMap[song.id] ?? 0;
   }
 
-  // Actualizar el progreso de una canción
+  // ========================================================
+  // Colección del usuario actual
+  // ========================================================
+  CollectionReference<Map<String, dynamic>>? get _userFavs {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return null;
+    return _db.collection('users').doc(uid).collection('favorites');
+  }
+
+  // ========================================================
+  // AÑADIR / QUITAR FAVORITO
+  // ========================================================
+  Future<void> toggleFavorite(Song song) async {
+    final favs = _userFavs;
+    if (favs == null) {
+      debugPrint('⚠️ No hay usuario logueado, no se puede guardar favorito');
+      return;
+    }
+    if (song.id.isEmpty) {
+      debugPrint('⚠️ Song sin id, no se puede guardar en Firestore');
+      return;
+    }
+
+    final ref = favs.doc(song.id);
+    final exists = _favoriteSongs.any((s) => s.id == song.id);
+
+    if (exists) {
+      await ref.delete();
+    } else {
+      await ref.set({
+        'title': song.title,
+        'artist': song.artist,
+        'chords': song.chords,
+        'mood': song.mood.name,
+        'imageUrl': song.imageUrl,
+        'lyrics': song.lyrics,
+        'level': song.level,
+        'progress': 0,
+        'savedAt': FieldValue.serverTimestamp(),
+      });
+    }
+    // No hace falta notifyListeners: el stream lo hará solo.
+  }
+
+  // ========================================================
+  // ACTUALIZAR PROGRESO
+  // Usa set(merge: true) para que funcione aunque la canción
+  // no sea favorita todavía: crea el progreso y lo añade a favorios (de momento la lógica así)
+  // ========================================================
   Future<void> updateProgress(Song song, int newProgress) async {
-    // Limitamos el progreso entre 0 y 100
-    final clampedProgress = newProgress.clamp(0, 100);
-
-    // Actualizamos el mapa y el objeto canción
-    _progressMap[song.title] = clampedProgress;
-    song.progressPercentage = clampedProgress;
-
-    notifyListeners(); // Actualizamos la UI
-    await _saveProgress(); // Guardamos en el disco
-  }
-
-  // Guardar el mapa de progreso en SharedPreferences
-  Future<void> _saveProgress() async {
-    final prefs = await SharedPreferences.getInstance();
-    // Convertimos el Map a una lista de Strings con formato "Titulo|Porcentaje"
-    final List<String> progressList = _progressMap.entries
-        .map((entry) => '${entry.key}|${entry.value}')
-        .toList();
-    await prefs.setStringList('song_progress', progressList);
-  }
-
-// Cargar el progreso al iniciar
-  Future<void> _loadProgress() async {
-    final prefs = await SharedPreferences.getInstance();
-    final List<String>? progressList = prefs.getStringList('song_progress');
-
-    if (progressList != null) {
-      for (String item in progressList) {
-        final parts = item.split('|');
-        if (parts.length == 2) {
-          final title = parts[0];
-          final progress = int.tryParse(parts[1]) ?? 0;
-          _progressMap[title] = progress;
-          
-          // Actualizamos el objeto Song correspondiente en mockSongs
-          final song = mockSongs.firstWhere((s) => s.title == title, orElse: () => mockSongs[0]);
-          song.progressPercentage = progress;
-        }
-      }
-
+    final favs = _userFavs;
+    if (favs == null) {
+      debugPrint('⚠️ No hay usuario logueado, no se puede guardar progreso');
+      return;
     }
-  }
-
-  // Guardar la lista de títulos de las canciones favoritas
-  Future<void> _saveFavorites() async {
-    final prefs = await SharedPreferences.getInstance();
-    // Guardamos solo los títulos (que son únicos) para saber cuáles son favoritas
-    final favoriteTitles = _favoriteSongs.map((song) => song.title).toList();
-    await prefs.setStringList('favorite_songs', favoriteTitles);
-  }
-
-  // Cargar las canciones favoritas al iniciar
-  Future<void> _loadFavorites() async {
-    final prefs = await SharedPreferences.getInstance();
-    final List<String>? favoriteTitles = prefs.getStringList('favorite_songs');
-
-    if (favoriteTitles != null) {
-      // Por cada título guardado, buscamos la canción completa en nuestro mock
-      for (String title in favoriteTitles) {
-        final song = mockSongs.firstWhere(
-          (s) => s.title == title,
-          orElse: () => mockSongs[0], // Si no la encuentra, devuelve la primera (por seguridad)
-        );
-        // Evitamos duplicados
-        if (!_favoriteSongs.any((s) => s.title == title)) {
-          _favoriteSongs.add(song);
-        }
-      }
-      notifyListeners(); // Avisamos a la UI de que ya hay favoritos cargados
+    if (song.id.isEmpty) {
+      debugPrint('⚠️ Song sin id, no se puede guardar progreso');
+      return;
     }
+
+    final clamped = newProgress.clamp(0, 100);
+    final ref = favs.doc(song.id);
+
+    await ref.set({
+      'title': song.title,
+      'artist': song.artist,
+      'chords': song.chords,
+      'mood': song.mood.name,
+      'imageUrl': song.imageUrl,
+      'lyrics': song.lyrics,
+      'level': song.level,
+      'progress': clamped,
+      'savedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+
+    // También actualizamos el objeto en memoria por si acaso
+    song.progressPercentage = clamped;
   }
 }
 
-// Instancia global
+// Instancia global (igual como la tenía antes)
 final FavoritesManager favoritesManager = FavoritesManager();

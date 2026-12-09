@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:guitar_mood/data/mock_songs.dart';
 import 'package:guitar_mood/data/navigation_manager.dart';
 import 'package:guitar_mood/models/song.dart';
 import 'package:guitar_mood/screens/song_detail_screen.dart';
+import 'package:guitar_mood/services/song_service.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 import 'package:guitar_mood/widgets/app_header.dart';
 import 'package:guitar_mood/widgets/song_card.dart';
@@ -16,44 +16,39 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   final TextEditingController _searchController = TextEditingController();
-  List<Song> _filteredSongs = mockSongs;
   Mood? _selectedMood;
 
   @override
   void initState() {
     super.initState();
-    // Escuchamos los cambios en el texto de búsqueda
     searchQuery.addListener(_onSearchQueryChanged);
   }
 
-  // Si el texto cambia, lo ponemos en el buscador y filtramos
   void _onSearchQueryChanged() {
     if (searchQuery.value.isNotEmpty) {
       _searchController.text = searchQuery.value;
-      _filterSongs();
+      setState(() {}); // Reconstruye para aplicar el filtro
     }
   }
 
   @override
   void dispose() {
-    // Muy importante: Quitar el listener cuando la pantalla se destruye
     searchQuery.removeListener(_onSearchQueryChanged);
     _searchController.dispose();
     super.dispose();
   }
 
-  // Función que filtra las canciones
-  void _filterSongs() {
-    final query = _searchController.text.toLowerCase();
-    setState(() {
-      _filteredSongs = mockSongs.where((song) {
-        final matchesText =
-            song.title.toLowerCase().contains(query) ||
-            song.artist.toLowerCase().contains(query);
-        final matchesMood = _selectedMood == null || song.mood == _selectedMood;
-        return matchesText && matchesMood;
-      }).toList();
-    });
+  /// Filtra una lista de canciones según el texto del buscador y el mood seleccionado.
+  List<Song> _filterSongs(List<Song> songs) {
+    final query = _searchController.text.toLowerCase().trim();
+    return songs.where((song) {
+      final matchesText =
+          query.isEmpty ||
+          song.title.toLowerCase().contains(query) ||
+          song.artist.toLowerCase().contains(query);
+      final matchesMood = _selectedMood == null || song.mood == _selectedMood;
+      return matchesText && matchesMood;
+    }).toList();
   }
 
   @override
@@ -64,7 +59,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //1 . Header integrado
+            // 1. Header integrado
             Padding(
               padding: AppStyles.screenPadding,
               child: const AppHeader(sectionTitle: 'EXPLORAR'),
@@ -81,7 +76,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (value) => _filterSongs(),
+                  onChanged: (_) => setState(() {}),
                   style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     icon: Icon(Icons.search, color: AppStyles.textLight),
@@ -93,12 +88,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
 
-            // 3. FILA DE CHIPS DE ÁNIMO
+            // 3. Fila de chips de ánimo
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
+                  // _buildMoodChip(null), // Desactivo Todos, si luego por UX lo puedo activar
                   _buildMoodChip(Mood.amor),
                   _buildMoodChip(Mood.desamor),
                   _buildMoodChip(Mood.pasion),
@@ -109,34 +105,80 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
             AppStyles.smallSeparator,
 
-            // 4. Lista de canciones filtradas
+            // 4. Lista de canciones filtradas (desde Firestore)
             Expanded(
-              child: _filteredSongs.isEmpty
-                  ? Center(
-                      child: Text(
-                        'No se encontraron canciones',
-                        style: AppStyles.bodyText,
+              child: StreamBuilder<List<Song>>(
+                stream: SongService().getSongsStream(),
+                builder: (context, snapshot) {
+                  // Mientras carga por primera vez
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    );
+                  }
+
+                  // Si hay error
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Padding(
+                        padding: AppStyles.screenPadding,
+                        child: Text(
+                          'Error al cargar canciones:\n${snapshot.error}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
                       ),
-                    )
-                  : ListView.builder(
-                      padding: AppStyles.screenPadding,
-                      itemCount: _filteredSongs.length,
-                      itemBuilder: (context, index) {
-                        final song = _filteredSongs[index];
-                        return SongCard(
-                          song: song,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    SongDetailScreen(song: song),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
+                    );
+                  }
+
+                  final allSongs = snapshot.data ?? <Song>[];
+                  final filtered = _filterSongs(allSongs);
+
+                  if (filtered.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: AppStyles.screenPadding,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.search_off,
+                              size: 64,
+                              color: AppStyles.textLight,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'No se encontraron canciones',
+                              style: AppStyles.bodyText,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    padding: AppStyles.screenPadding,
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final song = filtered[index];
+                      return SongCard(
+                        song: song,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  SongDetailScreen(song: song),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -144,7 +186,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  // Función para crear los chips
   Widget _buildMoodChip(Mood? mood) {
     final isSelected = _selectedMood == mood;
 
@@ -183,7 +224,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
         onSelected: (selected) {
           setState(() {
             _selectedMood = selected ? mood : null;
-            _filterSongs();
           });
         },
         backgroundColor: AppStyles.surface,

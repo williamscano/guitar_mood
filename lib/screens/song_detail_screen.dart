@@ -3,10 +3,35 @@ import 'package:flutter/material.dart';
 import 'package:guitar_mood/data/chord_images.dart';
 import 'package:guitar_mood/data/favorites_manager.dart';
 import 'package:guitar_mood/models/song.dart';
+import 'package:guitar_mood/services/pdf_service.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 import 'package:share_plus/share_plus.dart';
 
 class SongDetailScreen extends StatelessWidget {
+  //Para gebnerar el PDF de la canción con acorde y letra.
+  Future<void> _onDownloadPressed(BuildContext context) async {
+    // Feedback inmediato
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Preparando PDF de "${song.title}"...'),
+        backgroundColor: song.mood.color,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    try {
+      await PdfService.downloadSongPdf(song);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No se pudo generar el PDF: $e'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
+  }
+
   final Song song;
 
   const SongDetailScreen({super.key, required this.song});
@@ -24,7 +49,6 @@ class SongDetailScreen extends StatelessWidget {
           // 1. BOTÓN COMPARTIR
           IconButton(
             onPressed: () {
-              // Compartimos el título, artista y los acordes
               Share.share(
                 '¡Mira esta canción en GuitarMood! 🎸\n'
                 '${song.title} - ${song.artist}\n'
@@ -38,18 +62,11 @@ class SongDetailScreen extends StatelessWidget {
 
           // 2. BOTÓN DESCARGAR (Simulado por ahora)
           IconButton(
-            onPressed: () {
-              // Aquí irá la lógica de descarga real (guardar en el almacenamiento del móvil)
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Descargando "${song.title}"...'),
-                  backgroundColor: song.mood.color,
-                ),
-              );
-            },
+            onPressed: () => _onDownloadPressed(context),
             icon: Icon(Icons.download, color: song.mood.color),
           ),
-          //3. BOTÓN FAVORITOS
+
+          // 3. BOTÓN FAVORITOS
           ListenableBuilder(
             listenable: favoritesManager,
             builder: (context, child) {
@@ -107,7 +124,7 @@ class SongDetailScreen extends StatelessWidget {
             AppStyles.smallSeparator,
 
             SizedBox(
-              height: 110, // Altura para imagen (80) + texto
+              height: 110,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -185,60 +202,126 @@ class SongDetailScreen extends StatelessWidget {
 
             AppStyles.bigSeparator,
 
-            // BOTÓN DE "HE PRACTICADO"
-            Center(
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    int currentProgress = favoritesManager.getProgress(song);
+            // ========================================================
+            // BLOQUE DE PROGRESO + BOTÓN "HE PRACTICADO"
+            // Envuelto en ListenableBuilder para que la barra se actualice
+            // en tiempo real cuando el usuario pulsa el botón.
+            // ========================================================
+            ListenableBuilder(
+              listenable: favoritesManager,
+              builder: (context, child) {
+                final progress = favoritesManager.getProgress(song);
+                final isCompleted = progress >= 100;
 
-                    if (currentProgress < 100) {
-                      int newProgress = currentProgress + 20;
-                      favoritesManager.updateProgress(song, newProgress);
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '¡Progreso guardado! Ahora estás al ${newProgress.clamp(0, 100)}%',
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Barra de progreso visual
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('PROGRESO', style: AppStyles.subtitle),
+                        Text(
+                          '$progress%',
+                          style: AppStyles.subtitle.copyWith(
+                            color: song.mood.color,
+                            fontWeight: FontWeight.bold,
                           ),
-                          backgroundColor: song.mood.color,
                         ),
-                      );
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('¡Ya dominas esta canción al 100%!'),
+                      ],
+                    ),
+                    AppStyles.smallSeparator,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: progress / 100,
+                        minHeight: 10,
+                        backgroundColor: AppStyles.surface,
+                        valueColor: AlwaysStoppedAnimation(song.mood.color),
+                      ),
+                    ),
+                    AppStyles.mediumSeparator,
+
+                    // Botón "He practicado"
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _onPracticePressed(context),
+                        style: ElevatedButton.styleFrom(
                           backgroundColor: song.mood.color,
+                          foregroundColor: AppStyles.textStrong,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      );
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: song.mood.color,
-                    foregroundColor: AppStyles.textStrong,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                        icon: Icon(
+                          isCompleted
+                              ? Icons.emoji_events
+                              : Icons.check_circle_outline,
+                        ),
+                        label: Text(
+                          isCompleted ? '¡Dominada!' : 'He practicado',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: const Text(
-                    'He practicado',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-              ),
+                  ],
+                );
+              },
             ),
             AppStyles.bigSeparator,
           ],
         ),
       ),
     );
+  }
+
+  // ========================================================
+  // LÓGICA DEL BOTÓN "HE PRACTICADO"
+  // ========================================================
+  Future<void> _onPracticePressed(BuildContext context) async {
+    final currentProgress = favoritesManager.getProgress(song);
+
+    // Si ya está al 100%, no hacemos nada más que avisar
+    if (currentProgress >= 100) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('¡Ya dominas esta canción al 100%!'),
+          backgroundColor: song.mood.color,
+        ),
+      );
+      return;
+    }
+
+    // Clamp ANTES de mostrar el SnackBar (evita "120%")
+    final newProgress = (currentProgress + 20).clamp(0, 100);
+
+    try {
+      await favoritesManager.updateProgress(song, newProgress);
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('¡Progreso guardado! Ahora estás al $newProgress%'),
+          backgroundColor: song.mood.color,
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No se pudo guardar el progreso: $e'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
   }
 
   // ========================================================
@@ -388,12 +471,10 @@ class SongDetailScreen extends StatelessWidget {
                               AssetSource('audio/$chordName.mp3'),
                             );
                           } catch (e) {
-                            // 1. Cerramos el modal PRIMERO
                             if (modalContext.mounted) {
                               Navigator.pop(modalContext);
                             }
 
-                            // 2. Mostramos el SnackBar en la pantalla principal
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -406,7 +487,7 @@ class SongDetailScreen extends StatelessWidget {
                                 ),
                               );
                             }
-                            return; // Salimos para no ejecutar el Future.delayed
+                            return;
                           }
 
                           Future.delayed(

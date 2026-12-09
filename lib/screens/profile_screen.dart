@@ -1,10 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:guitar_mood/data/favorites_manager.dart';
-import 'package:guitar_mood/data/mock_songs.dart';
 import 'package:guitar_mood/models/song.dart';
 import 'package:guitar_mood/screens/auth_gate.dart';
 import 'package:guitar_mood/screens/song_detail_screen.dart';
+import 'package:guitar_mood/services/song_service.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 import 'package:guitar_mood/widgets/app_header.dart';
 import 'package:guitar_mood/widgets/practice_card.dart';
@@ -28,32 +28,45 @@ class ProfileScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: favoritesManager,
       builder: (context, child) {
-        // --- Cálculos de datos ---
-        final int totalSongs = mockSongs.length;
+        // ========================================================
+        // MÉTRICAS DEL USUARIO
+        // ========================================================
         final int practicedSongs = favoritesManager.progressMap.values
             .where((progress) => progress > 0)
             .length;
+
+        // ⚠️ Heurística provisional: 1 hora = 40 puntos de progreso.
+        // Sustituible por métricas reales (sesiones, timestamps) en el futuro.
         final int totalHours =
             (favoritesManager.progressMap.values.fold(0, (a, b) => a + b) / 40)
                 .round();
+
         final favoriteSongs = favoritesManager.favoriteSongs;
+
+        // ⚠️ Placeholder: racha inventada a partir del nº de favoritos.
+        // Sustituible por cálculo real con fechas de práctica.
         final int rachaDays = 5 + (favoriteSongs.length ~/ 2);
 
-        final List<Song> topPracticedSongs = List.from(mockSongs);
-        topPracticedSongs.sort((a, b) {
-          final progressA = favoritesManager.progressMap[a.title] ?? 0;
-          final progressB = favoritesManager.progressMap[b.title] ?? 0;
-          return progressB.compareTo(progressA);
-        });
-        final List<Song> top3 = topPracticedSongs.take(3).toList();
+        // ========================================================
+        // TOP 3: solo favoritas con progreso > 0, ordenadas por progreso
+        // ========================================================
+        final List<Song> practicedList =
+            favoritesManager.favoriteSongs
+                .where((s) => favoritesManager.getProgress(s) > 0)
+                .toList()
+              ..sort(
+                (a, b) => favoritesManager
+                    .getProgress(b)
+                    .compareTo(favoritesManager.getProgress(a)),
+              );
+
+        final List<Song> top3 = practicedList.take(3).toList();
 
         return Container(
           color: AppStyles.background,
           child: SafeArea(
-            // Usamos un Column para la cabecera fija y el contenido con scroll
             child: Column(
               children: [
-                // --- CABECERA FIJA (Header + Avatar + Nombre + Correo) ---
                 Padding(
                   padding: AppStyles.screenPadding,
                   child: Column(
@@ -65,16 +78,25 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
 
-                
                 Expanded(
                   child: SingleChildScrollView(
                     padding: AppStyles.screenPadding,
                     child: Column(
                       children: [
-                        AppStyles
-                            .smallSeparator, 
-                        // 1. Estadísticas
-                        _buildStatsRow(totalSongs, practicedSongs, totalHours),
+                        AppStyles.smallSeparator,
+
+                        // 1. Estadísticas (totalSongs desde Firestore)
+                        StreamBuilder<int>(
+                          stream: SongService().getSongCountStream(),
+                          builder: (context, snapshot) {
+                            final totalSongs = snapshot.data ?? 0;
+                            return _buildStatsRow(
+                              totalSongs,
+                              practicedSongs,
+                              totalHours,
+                            );
+                          },
+                        ),
                         AppStyles.bigSeparator,
 
                         // 2. Tarjeta de Racha
@@ -243,19 +265,49 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
         AppStyles.mediumSeparator,
-        ...top3.map((song) {
-          return PracticeCard(
-            song: song,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SongDetailScreen(song: song),
+        if (top3.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppStyles.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.music_note,
+                  size: 48,
+                  color: AppStyles.textLight,
                 ),
-              );
-            },
-          );
-        }),
+                AppStyles.smallSeparator,
+                Text(
+                  'Aún no has practicado ninguna canción',
+                  style: AppStyles.bodyText,
+                  textAlign: TextAlign.center,
+                ),
+                Text(
+                  'Marca una como favorita y pulsa "He practicado"',
+                  style: AppStyles.subtitle,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          )
+        else
+          ...top3.map((song) {
+            return PracticeCard(
+              song: song,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SongDetailScreen(song: song),
+                  ),
+                );
+              },
+            );
+          }),
       ],
     );
   }
