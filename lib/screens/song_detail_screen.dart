@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:guitar_mood/data/chord_images.dart';
 import 'package:guitar_mood/data/favorites_manager.dart';
@@ -38,6 +39,8 @@ class SongDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isGuest =
+        FirebaseAuth.instance.currentUser == null; //variable para invitado
     return Scaffold(
       backgroundColor: AppStyles.background,
       appBar: AppBar(
@@ -49,6 +52,15 @@ class SongDetailScreen extends StatelessWidget {
           // 1. BOTÓN COMPARTIR
           IconButton(
             onPressed: () {
+              if (isGuest) {
+                // Si es invitado, no puede compartir canciones
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Inicia sesión para compartir canciones'),
+                  ),
+                );
+                return;
+              }
               Share.share(
                 '¡Mira esta canción en GuitarMood! 🎸\n'
                 '${song.title} - ${song.artist}\n'
@@ -60,9 +72,19 @@ class SongDetailScreen extends StatelessWidget {
             icon: Icon(Icons.share, color: song.mood.color),
           ),
 
-          // 2. BOTÓN DESCARGAR (Simulado por ahora)
+          // 2. BOTÓN DESCARGAR
           IconButton(
-            onPressed: () => _onDownloadPressed(context),
+            onPressed: () {
+              if (isGuest) {// Si es invitado, no puede descargar canciones
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Inicia sesión para descargar canciones'),
+                  ),
+                );
+                return;
+              }
+              _onDownloadPressed(context);
+            },
             icon: Icon(Icons.download, color: song.mood.color),
           ),
 
@@ -73,6 +95,16 @@ class SongDetailScreen extends StatelessWidget {
               final isFav = favoritesManager.isFavorite(song);
               return IconButton(
                 onPressed: () {
+                  if (isGuest) {
+                    // Si es invitado, no puede guardar favoritos
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Inicia sesión para guardar favoritos'),
+                      ),
+                    );
+                    return;
+                  }
                   favoritesManager.toggleFavorite(song);
                 },
                 icon: Icon(
@@ -285,6 +317,13 @@ class SongDetailScreen extends StatelessWidget {
   // LÓGICA DEL BOTÓN "HE PRACTICADO"
   // ========================================================
   Future<void> _onPracticePressed(BuildContext context) async {
+    if (FirebaseAuth.instance.currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Inicia sesión para guardar tu progreso')),
+      );
+      return;
+    }
+
     final currentProgress = favoritesManager.getProgress(song);
 
     // Si ya está al 100%, no hacemos nada más que avisar
