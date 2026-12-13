@@ -348,21 +348,6 @@ class ProfileScreen extends StatelessWidget {
           ),
           const Divider(height: 1, color: Colors.white12),
 
-          // DESCARGAS
-          _buildSettingTile(
-            Icons.download,
-            'Descargas',
-            'Canciones guardadas en PDF',
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Descargas estará disponible pronto'),
-                ),
-              );
-            },
-          ),
-          const Divider(height: 1, color: Colors.white12),
-
           // VER TUTORIAL
           ListTile(
             leading: const Icon(
@@ -451,24 +436,6 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildSettingTile(
-    IconData icon,
-    String title,
-    String subtitle, {
-    VoidCallback? onTap,
-  }) {
-    return ListTile(
-      leading: Icon(icon, color: AppStyles.primary),
-      title: Text(
-        title,
-        style: AppStyles.bodyText.copyWith(color: Colors.white),
-      ),
-      subtitle: Text(subtitle, style: AppStyles.subtitle),
-      trailing: const Icon(Icons.chevron_right, color: AppStyles.textLight),
-      onTap: onTap,
     );
   }
 }

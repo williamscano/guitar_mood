@@ -1,5 +1,5 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-// import 'package:guitar_mood/screens/welcome_screen.dart';
 import 'package:guitar_mood/screens/auth_gate.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 
@@ -14,12 +14,25 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // Iniciamos el temporizador al cargar la pantalla
+    _initApp(); 
+  }
+
+  //Función asíncrona para pedir permisos y token
+  Future<void> _initApp() async {
+    // Pedir permisos
+    await FirebaseMessaging.instance.requestPermission();
+
+    // Obtener el token y mostrarlo en la consola
+    final token = await FirebaseMessaging.instance.getToken();
+    debugPrint('====================================');
+    debugPrint('TOKEN FCM PARA PRUEBAS: $token');
+    debugPrint('====================================');
+
+  // Iniciar el temporizador para la pantalla de splash
     _startSplashTimer();
   }
 
   void _startSplashTimer() {
-    // Esperamos 2 segundos y navegamos a Autgate
     Future.delayed(const Duration(milliseconds: 2000), () {
       if (mounted) {
         Navigator.pushReplacement(
@@ -40,39 +53,38 @@ class _SplashScreenState extends State<SplashScreen> {
           children: [
             // Logo o Icono de la app
             Container(
-                        width: 140,
-                        height: 140,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppStyles.surface,
-                          border: Border.all(
-                            color: AppStyles.primary,
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppStyles.primary.withValues(alpha: 0.2),
-                              blurRadius: 20,
-                              spreadRadius: 5,
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Image.asset(
-                              'assets/images/logo/logo_guitarmood.png',
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  const Icon(
-                                    Icons.music_note,
-                                    color: AppStyles.primary,
-                                    size: 50,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppStyles.surface,
+                border: Border.all(
+                  color: AppStyles.primary,
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppStyles.primary.withValues(alpha: 0.2),
+                    blurRadius: 20,
+                    spreadRadius: 5,
+                  ),
+                ],
+              ),
+              child: ClipOval(
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Image.asset(
+                    'assets/images/logo/logo_guitarmood.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.music_note,
+                      color: AppStyles.primary,
+                      size: 50,
+                    ),
+                  ),
+                ),
+              ),
+            ),
             AppStyles.bigSeparator,
 
             // Nombre de la app

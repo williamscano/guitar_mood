@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:guitar_mood/data/navigation_manager.dart';
 import 'package:guitar_mood/models/song.dart';
-import 'package:guitar_mood/services/song_service.dart'; // <-- IMPORTANTE
+import 'package:guitar_mood/services/song_service.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 import 'package:guitar_mood/widgets/app_header.dart';
 import 'package:guitar_mood/widgets/mood_card.dart';
@@ -54,7 +54,7 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
     super.dispose();
   }
 
-  // Función auxiliar que ahora recibe la lista de canciones desde Firestore o del mock
+  // Función auxiliar que ahora recibe la lista de canciones desde Firestore
   int _getSongCount(List<Song> songs, Mood mood) {
     return songs.where((song) => song.mood == mood).length;
   }
@@ -81,7 +81,7 @@ class _MoodSelectionScreenState extends State<MoodSelectionScreen> {
           );
         }
 
-        // 2. Obtenemos las canciones (de Firestore o del mock si falla de momento vacío)
+        // 2. Obtenemos las canciones (de Firestore)
         final List<Song> songs = snapshot.data ?? [];
 
         // 3. Construimos la pantalla con las canciones cargadas

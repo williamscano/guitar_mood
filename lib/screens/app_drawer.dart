@@ -133,16 +133,6 @@ class AppDrawer extends StatelessWidget {
                     },
                   ),
 
-                  // DESCARGAS
-                  _buildDrawerItem(
-                    Icons.download,
-                    'Descargas',
-                    null,
-                    context,
-                    iconColor: AppStyles.primary,
-                    subtitle: "Canciones guardadas en PDF",
-                  ),
-
                   // VER TUTORIAL
                   ListTile(
                     leading: const Icon(

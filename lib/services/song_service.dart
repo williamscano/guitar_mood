@@ -8,10 +8,9 @@ class SongService {
   // STREAM PRINCIPAL: canciones en tiempo real
   // ========================================================
   Stream<List<Song>> getSongsStream() {
-    return _db
-        .collection('songs')
-        .snapshots(includeMetadataChanges: true)
-        .map((snapshot) {
+    return _db.collection('songs').snapshots(includeMetadataChanges: true).map((
+      snapshot,
+    ) {
       return snapshot.docs.map((doc) {
         // Usamos el factory, que ya rellena id, level y progressPercentage
         return Song.fromMap(doc.data(), doc.id);
@@ -33,5 +32,21 @@ class SongService {
   // ========================================================
   Stream<int> getSongCountStream() {
     return _db.collection('songs').snapshots().map((s) => s.docs.length);
+  }
+
+  // ========================================================
+  // OPCIONAL: obtener una canción por título (para notificaciones)
+  // ========================================================
+  Future<Song?> getSongByTitle(String title) async {
+    final snapshot = await _db
+        .collection('songs')
+        .where('title', isEqualTo: title)
+        .limit(1)
+        .get();
+
+    if (snapshot.docs.isNotEmpty) {
+      return Song.fromMap(snapshot.docs.first.data(), snapshot.docs.first.id);
+    }
+    return null;
   }
 }
