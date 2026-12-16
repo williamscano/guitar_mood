@@ -67,7 +67,7 @@ Arquitectura: Separación de responsabilidades (models, services, screens, widge
 ## 📂 Estructura de Carpetas
 
 El proyecto sigue una estructura limpia para facilitar su escalabilidad:
-
+```text
 lib/
 ├── data/ # Diccionario de acordes, managers locales
 ├── models/ # Clases de datos (Song, Mood)
@@ -79,6 +79,7 @@ assets/
 ├── fonts/ # Tipografías (Manrope, JetBrains Mono)
 ├── images/ # Imágenes de acordes, logo y UI
 └── audio/ # Archivos de sonido de acordes y pistas guía
+```
 
 ## ⚙️Configuración del Entorno (Para desarrolladores)
 
