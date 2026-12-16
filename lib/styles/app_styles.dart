@@ -5,6 +5,7 @@ class AppStyles {
   static const Color primary = Color(0xFFE5A93C); // Amarillo mostaza
   static const Color secondary = Color(0xFFE05A6D); // Coral
   static const Color tertiary = Color(0xFF4DB6AC); // Turquesa
+  static const Color quaternary = Color(0xFF64B5F6); // Azul
 
   // 2. COLORES NEUTROS (Fondo y Textos)
   static const Color background = Color(0xFF121417);
