@@ -103,13 +103,13 @@ class PracticeCard extends StatelessWidget {
                   ],
                 ),
                 AppStyles.smallSeparator,
-                // La barra va FUERA del Row, ocupando todo el ancho
+               
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: favoritesManager.getProgress(song) / 100,
                     backgroundColor: AppStyles.background,
-                    color: song.mood.color, // Usa el color del ánimo aquí también
+                    color: song.mood.color, 
                     minHeight: 8,
                   ),
                 ),

@@ -25,7 +25,7 @@ class SongCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Image.asset(
-                song.imageUrl, // Ahora es una ruta de assets
+                song.imageUrl,
                 width: 70,
                 height: 70,
                 fit: BoxFit.cover,

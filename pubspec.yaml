@@ -1,5 +1,5 @@
 name: guitar_mood
-description: "A new Flutter project."
+description: "Aplicación para aprender a tocar la guitarra con canciones populares y acordes."
 publish_to: "none"
 version: 1.0.0+1
 
@@ -12,6 +12,10 @@ dependencies:
   cupertino_icons: ^1.0.8
   audioplayers: ^6.8.1
   shared_preferences: ^2.2.2
+  intl: ^0.20.2
+
+  #Fuente de Google Fonts para Flutter
+  google_fonts: ^8.2.1
 
   # Versiones estables y compatibles de Firebase
   firebase_core: ^3.10.1
@@ -27,6 +31,8 @@ dependencies:
   # PDFs
   pdf: ^3.11.1
   printing: ^5.13.2
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:

@@ -35,7 +35,7 @@ class ProfileScreen extends StatelessWidget {
             .where((progress) => progress > 0)
             .length;
 
-        // ⚠️ Heurística provisional: 1 hora = 40 puntos de progreso.
+        // Heurística a partir del progreso: 1 hora = 40 puntos de progreso.
         // Sustituible por métricas reales (sesiones, timestamps) en el futuro.
         final int totalHours =
             (favoritesManager.progressMap.values.fold(0, (a, b) => a + b) / 40)
@@ -43,8 +43,8 @@ class ProfileScreen extends StatelessWidget {
 
         final favoriteSongs = favoritesManager.favoriteSongs;
 
-        // ⚠️ Placeholder: racha inventada a partir del nº de favoritos.
-        // Sustituible por cálculo real con fechas de práctica.
+        // ⚠️ Placeholder: racha a partir del nº de favoritos.
+        // Sustituible por cálculo real con fechas de práctica en el futuro
         final int rachaDays = 5 + (favoriteSongs.length ~/ 2);
 
         // ========================================================
@@ -368,7 +368,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             onTap: () async {
               final Uri url = Uri.parse(
-                'https://www.youtube.com/watch?v=9n8jC2fNq6A',
+                'https://www.youtube.com/watch?v=-Qhf8-cn2PI&list=RD-Qhf8-cn2PI&start_radio=1',
               );
               if (!await launchUrl(url)) {
                 if (context.mounted) {

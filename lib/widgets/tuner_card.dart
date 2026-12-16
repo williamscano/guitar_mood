@@ -124,7 +124,7 @@ class _TunerCardState extends State<TunerCard> {
                   ),
                 ),
 
-                // Chips circulares alineados con clavijas
+                // Chips para clavijas
                 // Lado Izquierdo
                 Positioned(
                   left: 10,

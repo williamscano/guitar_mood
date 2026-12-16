@@ -32,11 +32,11 @@ class MoodCard extends StatelessWidget {
       },
       child: Container(
         height: 160,
-        padding: const EdgeInsets.all(12), 
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppStyles.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withOpacity(0.3), width: 1),
+          border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,14 +47,14 @@ class MoodCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.2),
+                    color: color.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(icon, color: color, size: 20),
                 ),
-                Flexible( // Si el texto(superior derecha) es largo
+                Flexible(
                   child: Text(
-                    count, 
+                    count,
                     style: AppStyles.subtitle,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -63,13 +63,13 @@ class MoodCard extends StatelessWidget {
             ),
             const Spacer(), // Empuja el texto hacia abajo
             Text(
-              title, 
+              title,
               style: AppStyles.titleMedium,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             AppStyles.smallSeparator,
-            Flexible( // Evita que el subtítulo rompa la tarjeta
+            Flexible(
               child: Text(
                 subtitle,
                 style: AppStyles.subtitle,

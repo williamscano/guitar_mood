@@ -16,7 +16,7 @@ class AppStyles {
   // 3. COLORES PARA CARDS DE ÁNIMOS
   static const Color amorColor = Color(0xFFE05A6D); // Coral
   static const Color desamorColor = Color(0xFF64B5F6); // Azul
-  static const Color pasionColor = Color(0xFFE5A93C); // Amarillo
+  static const Color pasionColor = Color(0xFFE5A93C); // Amarillo mostaza
   static const Color calmaColor = Color(0xFF4DB6AC); // Turquesa
 
   // 4. ESPACIADOS

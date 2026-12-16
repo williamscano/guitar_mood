@@ -1,37 +1,66 @@
 # GuitarMood 🎸
 
-**GuitarMood** es una aplicación móvil diseñada para guitarristas principiantes. La app soluciona el bloqueo de no saber qué tocar permitiendo al usuario elegir su estado de ánimo (Amor, Desamor, Pasión o Calma) y recomendándole canciones que utilizan exclusivamente acordes sencillos y abiertos. Además, muestra la letra con los acordes intercalados y guarda las canciones favoritas para practicar más tarde.
+**GuitarMood** es una aplicación móvil diseñada para guitarristas principiantes. La app soluciona el bloqueo de no saber qué tocar permitiendo al usuario elegir su estado de ánimo (Amor, Desamor, Pasión o Calma) y recomendándole canciones que utilizan exclusivamente acordes sencillos y abiertos. Además, muestra la letra con los acordes intercalados y guarda las canciones favoritas para practicar más tarde. Incluye un sistema de seguimiento de progreso, modo offline, notificaciones push y un reproductor de pistas de acompañamiento(Modo Premium).
 
 ---
 
 ## 🚀 Estado del Proyecto
 
-Actualmente, el proyecto se encuentra en fase de desarrollo (MVP). A continuación, se detalla el progreso:
+El proyecto se encuentra en fase MVP (Producto Mínimo Viable) finalizada. Todas las funcionalidades core han sido implementadas, probadas y migradas a la nube.
 
 ### ✅ Funcionalidades Implementadas (Completadas)
-*   **Navegación Principal:** Estructura de `BottomNavigationBar` con las pestañas de Ánimos, Explorar, Favoritos y Perfil.
-*   **Pantalla de Ánimos:** Selección de estado emocional mediante tarjetas interactivas.
-*   **Listado de Canciones:** Filtrado de canciones por emoción seleccionada, mostrando título, artista y los chips de los acordes.
-*   **Detalle de la Canción (La joya de la app):** 
-    *   Visualización de la letra de la canción con los acordes intercalados y pintados en color amarillo justo encima de las palabras (usando expresiones regulares y `Wrap`). 
-    *   Gráfico interactivo de los acordes: Al pulsar un acorde (desde la letra o desde los chips superiores), se abre un `BottomSheet` con el diagrama de la guitarra.
-    *   **Audio:** Implementación del paquete `audioplayers`. Al pulsar sobre el gráfico del acorde, suena la nota correspondiente para que el usuario aprenda de oído.
-*   **Estilos y Diseño:** Implementación de un Design System centralizado en `AppStyles` (colores, tipografías y espaciados) con un tema oscuro.
 
-### 🚧 Funcionalidades en Desarrollo (Próximos pasos)
-*   **Sistema de Favoritos:** Poder guardar canciones con el icono del corazón y verlas en una pantalla dedicada.
-*   **Pantalla de Perfil:** Mostrar estadísticas (canciones aprendidas, horas de práctica, racha) y ajustes.
-*   **Buscador:** Filtro de canciones en tiempo real por nombre o artista.
-*   **Persistencia de Datos:** Migración de los datos estáticos (`mock_songs.dart`) a una base de datos real (Firebase o SQLite).
+Autenticación de Usuarios: Login y registro con Firebase Auth (email/contraseña). Incluye Modo Invitado (solo lectura del catálogo).
+
+Base de Datos en Tiempo Real: Catálogo de canciones migrado de datos estáticos a Cloud Firestore. Los cambios en la base de datos se reflejan instantáneamente en la app (StreamBuilder).
+
+Sistema de Favoritos y Progreso (Multi-usuario): Sincronización en la nube. Cada usuario tiene su propia subcolección en Firestore (users/{uid}/favorites) con sus canciones guardadas y su porcentaje de práctica (0-100%).
+
+Detalle de la Canción (La joya de la app):
+
+Renderizado dinámico de la letra con acordes intercalados (usando RegExp y Wrap).
+
+Gráficos interactivos de acordes en un BottomSheet.
+
+Audio: Reproducción de notas individuales de acordes (audioplayers).
+
+Pista de Acompañamiento: Reproductor de audio integrado con barra de progreso y control de Play/Pause (con aviso de "Premium").
+
+Generación de PDF: Exportación de la letra y acordes a un archivo PDF descargable mediante el paquete pdf.
+
+Notificaciones Push: Integración de Firebase Cloud Messaging (FCM) para enviar notificaciones cuando se añade una nueva canción. Incluye manejo de Deep Linking (al tocar la notificación, la app navega directamente a la canción correspondiente).
+
+Diseño y UX/UI:
+
+Design System centralizado en AppStyles (tema oscuro, colores personalizados).
+
+Tipografías de Google Fonts (Manrope y JetBrains Mono)
+
+Splash Screen nativo generado con flutter_native_splash.
+
+Icono de app personalizado.
 
 ---
 
 ## 🛠️ Stack Tecnológico
 
-*   **Framework:** Flutter (Dart)
-*   **Gestión de Audio:** `audioplayers`
-*   **Arquitectura:** Separación de responsabilidades (screens, widgets, models, data, styles).
-*   **Assets:** Imágenes locales (diagramas de acordes) y archivos de audio (.mp3).
+Framework: Flutter (Dart)
+
+Backend as a Service (BaaS): Firebase
+
+Firebase Auth: Gestión de identidad.
+
+Cloud Firestore: Base de datos NoSQL en tiempo real.
+
+Cloud Messaging (FCM): Notificaciones Push.
+
+Gestión de Audio: audioplayers
+
+Generación de Documentos: pdf y printing
+
+Utilidades: share_plus (compartir), url_launcher (enlaces externos), google_fonts.
+
+Arquitectura: Separación de responsabilidades (models, services, screens, widgets, styles).
 
 ---
 
@@ -41,27 +70,56 @@ El proyecto sigue una estructura limpia para facilitar su escalabilidad:
 
 ```text
 lib/
- ├── data/       # Datos estáticos (canciones, diccionario de acordes)
+ ├── data/       # Diccionario de acordes, managers locales
  ├── models/     # Clases de datos (Song, Mood)
- ├── screens/    # Pantallas de la app (Main, MoodSelection, SongList, SongDetail)
+ ├── screens/    # Pantallas (Auth, Main, MoodSelection, SongList, SongDetail, Profile)
+ ├── services/   # Lógica de negocio (AuthService, SongService, PdfService)
  ├── styles/     # Guía de estilo centralizada (AppStyles)
- └── widgets/    # Componentes reutilizables (MoodCard, SongCard)
+ └── widgets/    # Componentes reutilizables (MoodCard, SongCard, AppHeader)
 assets/
- ├── images/     # Imágenes de los acordes de guitarra
- └── audio/      # Archivos de sonido de los acordes (.mp3)
+ ├── fonts/      # Tipografías (Manrope, JetBrains Mono)
+ ├── images/     # Imágenes de acordes, logo y UI
+ └── audio/      # Archivos de sonido de acordes y pistas guía
 
 
 
-💡 Reflexión Personal
-Este proyecto ha sido un gran reto. Empecé con un diseño en Stitch AI muy ambicioso y, poco a poco, lo he ido transformando en código funcional.
+⚙️ Configuración del Entorno (Para desarrolladores)
+Si clonas este repositorio, necesitarás:
 
-Lo que más me ha costado:
+Tener Flutter instalado.
 
-El renderizado de la letra con acordes: Fue un verdadero quebradero de cabeza. Al principio intenté usar WidgetSpan y RichText, pero el texto se desalineaba y el fondo amarillo se expandía. La solución llegó usando un Wrap con Columns, agrupando el acorde y su palabra correspondiente. Aprendí muchísimo sobre expresiones regulares (RegExp) y cómo funciona el árbol de widgets.
+Configurar un proyecto en Firebase (Firestore, Auth y Messaging).
 
-El BottomSheet: Añadir el panel deslizante con las imágenes y luego el audio me obligó a entender bien el ciclo de vida de los widgets y cómo manejar los estados de los paquetes externos.
+Ejecutar flutter pub get.
 
-Lo que más me ha gustado:
+Añadir tu propio archivo google-services.json en android/app/.
 
-Ver cómo la pantalla de detalle cobraba vida. Poder pulsar un acorde y que suene la guitarra es la funcionalidad que más orgulloso me hace sentir.
+Ejecutar flutter run.
 
+
+
+💡 Reflexión Personal y Aprendizajes
+Este proyecto ha sido un gran reto de evolución. Empecé con un diseño en Stitch AI muy ambicioso y, poco a poco, lo he transformado en una aplicación funcional y conectada a la nube.
+
+Los mayores desafíos:
+
+El renderizado de la letra con acordes: Fue un quebradero de cabeza. Al principio intenté usar WidgetSpan y RichText, pero el texto se desalineaba. La solución llegó usando un Wrap con Columns y expresiones regulares (RegExp). Aprendí muchísimo sobre cómo funciona el árbol de widgets de Flutter.
+
+La migración a Cloud Firestore: Pasar de datos estáticos (mock) a una base de datos en tiempo real requirió repensar toda la arquitectura. Implementar las reglas de seguridad, gestionar los streams y asegurar que los favoritos de un usuario no se mezclaran con los de otro fue todo un máster en gestión de estado asíncrono.
+
+Notificaciones Push: Configurar FCM y entender cómo funcionan los tres estados de la app (abierta, en segundo plano y cerrada) para que al tocar la notificación se abriera la canción correcta fue un reto de arquitectura de navegación.
+
+Lo que más orgulloso me hace sentir:
+Ver cómo la pantalla de detalle cobraba vida: la interactividad de los acordes, el audio, la generación de PDF y el reproductor de pista de acompañamiento(A futuro a implementar con Firestore Storage). También la sensación de tener una app real con usuarios, seguridad y notificaciones. Es un proyecto que ha pasado de ser una maqueta estática a una aplicación robusta.
+
+
+
+🚀 Roadmap / Trabajo Futuro (Próximos Pasos)
+El proyecto tiene una arquitectura sólida preparada para escalar. Las siguientes mejoras están identificadas como la evolución natural de la aplicación:
+
+Almacenamiento de Pistas de Acompañamiento en la Nube (Firebase Storage): Actualmente, el reproductor de pista de acompañamiento utiliza un archivo de audio genérico empaquetado en los assets de la app para la demostración. La arquitectura está preparada para que, en un entorno de producción, cada canción descargue su propia pista de acompañamiento desde Firebase Storage a través de una URL dinámica guardada en Firestore.
+
+Pasarela de Pago (Premium): El reproductor incluye un aviso de "Pásate a Premium". El siguiente paso sería integrar una pasarela de pago (como Stripe ) para gestionar suscripciones y desbloquear la funcionalidad.
+
+Estadísticas Reales: Implementar un registro de timestamps (fechas y horas de práctica) para calcular las rachas y horas totales de forma real, en lugar de las estimaciones actuales.
+```

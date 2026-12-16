@@ -19,7 +19,7 @@ class SongService {
   }
 
   // ========================================================
-  // OPCIONAL: obtener una canción por ID (útil para deep links)
+  // Obtener una canción por ID (útil para deep links)
   // ========================================================
   Future<Song?> getSongById(String id) async {
     final doc = await _db.collection('songs').doc(id).get();
@@ -28,14 +28,14 @@ class SongService {
   }
 
   // ========================================================
-  // OPCIONAL: conteo de canciones (para el Profile)
+  // Conteo de canciones (para el Profile)
   // ========================================================
   Stream<int> getSongCountStream() {
     return _db.collection('songs').snapshots().map((s) => s.docs.length);
   }
 
   // ========================================================
-  // OPCIONAL: obtener una canción por título (para notificaciones)
+  // Obtener una canción por título (para notificaciones)
   // ========================================================
   Future<Song?> getSongByTitle(String title) async {
     final snapshot = await _db

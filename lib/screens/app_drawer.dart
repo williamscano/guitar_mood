@@ -11,10 +11,7 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Obtenemos el usuario de Firebase
     final user = FirebaseAuth.instance.currentUser;
-
-    // 2. Extraemos el nombre y las iniciales
     final String email = user?.email ?? 'invitado@guitarmood.com';
     final String userName = email.split('@').first;
     final String displayName = userName.isNotEmpty
@@ -175,6 +172,50 @@ class AppDrawer extends StatelessWidget {
                     child: Divider(color: Colors.white12, thickness: 1),
                   ),
 
+                  //BOTÓN PARA CAMBIAR EL IDIOMA
+                  _buildSectionTitle('AJUSTES'),
+                  ValueListenableBuilder<Locale>(
+                    valueListenable: appLocale,
+                    builder: (context, currentLocale, child) {
+                      final isSpanish = currentLocale.languageCode == 'es';
+                      return ListTile(
+                        leading: const Icon(
+                          Icons.language,
+                          color: AppStyles.primary,
+                        ),
+                        title: Text(
+                          'Idioma',
+                          style: AppStyles.bodyText.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        subtitle: Text(
+                          isSpanish ? 'Español' : 'Català',
+                          style: AppStyles.subtitle,
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right,
+                          color: AppStyles.textLight,
+                        ),
+                        onTap: () {
+                          // Cambia entre 'es' y 'ca'
+                          appLocale.value = isSpanish
+                              ? const Locale('ca')
+                              : const Locale('es');
+                        },
+                      );
+                    },
+                  ),
+
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 8.0,
+                    ),
+                    child: Divider(color: Colors.white12, thickness: 1),
+                  ),
+
                   // 3. BOTÓN DE CERRAR SESIÓN
                   ListTile(
                     leading: const Icon(Icons.logout, color: Colors.redAccent),
@@ -218,7 +259,6 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  // Título de cada sección
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 16, top: 16, bottom: 8),
@@ -233,14 +273,13 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  // Elemento de la lista genérico
   Widget _buildDrawerItem(
     IconData icon,
     String title,
     int? tabIndex,
     BuildContext context, {
     String? subtitle,
-    Color? iconColor, //
+    Color? iconColor,
   }) {
     return ListTile(
       leading: Icon(icon, color: iconColor ?? AppStyles.textLight),

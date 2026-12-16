@@ -34,7 +34,6 @@ class FavoritesScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                // Envolvemos el texto en Expanded para que no desborde
                                 Expanded(
                                   child: Text(
                                     'Lista de Canciones Favoritas',
@@ -43,9 +42,7 @@ class FavoritesScreen extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                const SizedBox(
-                                  width: 8,
-                                ), // Espacio entre texto y chip
+                                const SizedBox(width: 8),
                                 // Chip de número de temas
                                 Container(
                                   padding: const EdgeInsets.symmetric(

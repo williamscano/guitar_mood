@@ -26,7 +26,6 @@ class FavoritesManager extends ChangeNotifier {
 
   // ========================================================
   // BIND AL USUARIO ACTUAL
-  // Llamar al arrancar la app y cada vez que cambie el usuario
   // ========================================================
   void bindToCurrentUser() {
     final uid = _auth.currentUser?.uid;
@@ -144,13 +143,10 @@ class FavoritesManager extends ChangeNotifier {
         'savedAt': FieldValue.serverTimestamp(),
       });
     }
-    // No hace falta notifyListeners: el stream lo hará solo.
   }
 
   // ========================================================
   // ACTUALIZAR PROGRESO
-  // Usa set(merge: true) para que funcione aunque la canción
-  // no sea favorita todavía: crea el progreso y lo añade a favorios (de momento la lógica así)
   // ========================================================
   Future<void> updateProgress(Song song, int newProgress) async {
     final favs = _userFavs;
@@ -178,10 +174,10 @@ class FavoritesManager extends ChangeNotifier {
       'savedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
-    // También actualizamos el objeto en memoria por si acaso
+    // Actualiza el progreso en memoria
     song.progressPercentage = clamped;
   }
 }
 
-// Instancia global (igual como la tenía antes)
+// Instancia global
 final FavoritesManager favoritesManager = FavoritesManager();

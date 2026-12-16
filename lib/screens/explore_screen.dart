@@ -94,7 +94,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  // _buildMoodChip(null), // Desactivo Todos, si luego por UX lo puedo activar
+                  // _buildMoodChip(null), // Desactivo [Todos], si luego por UX lo puedo activar
                   _buildMoodChip(Mood.amor),
                   _buildMoodChip(Mood.desamor),
                   _buildMoodChip(Mood.pasion),

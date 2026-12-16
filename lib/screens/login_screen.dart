@@ -18,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _isLogin = true; // true = Login, false = Registro
   bool _isLoading = false;
+  bool _obscurePassword = true; // <-- NUEVO: Estado para la contraseña
 
   void _submit() async {
     setState(() => _isLoading = true);
@@ -39,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } else {
       user = await _authService.signUp(email, password);
     }
-
+    if (!mounted) return;
     setState(() => _isLoading = false);
 
     if (user != null) {
@@ -108,10 +109,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Campo de Contraseña
+                // Campo de Contraseña (ACTUALIZADO)
                 TextField(
                   controller: _passwordController,
-                  obscureText: true,
+                  obscureText: _obscurePassword, // <-- Usa el estado
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Contraseña',
@@ -125,6 +126,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     prefixIcon: const Icon(
                       Icons.lock,
                       color: AppStyles.primary,
+                    ),
+                    // 👇 NUEVO: El botón del ojo 👇
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        color: AppStyles.textLight,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
+                      },
                     ),
                   ),
                 ),

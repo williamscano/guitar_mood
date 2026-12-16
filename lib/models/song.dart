@@ -31,7 +31,7 @@ class Song {
   // HelPERS para Firestore
   // ========================================================
 
-  /// Para guardar en Firestore (no incluye id ni progreso: el id es el doc,
+  /// Para guardar en Firestore (el id es el doc,
   /// y el progreso se guarda en /users/{uid}/favorites/{id})
   Map<String, dynamic> toMap() {
     return {
@@ -63,7 +63,6 @@ class Song {
     );
   }
 
-  /// Copia con cambios (útil para actualizar progreso sin mutar)
   Song copyWith({
     String? id,
     String? title,
@@ -72,7 +71,6 @@ class Song {
     Mood? mood,
     String? imageUrl,
     String? lyrics,
-    // int? progressPercentage, // <-- Ya no lo uso, porque se guarda en /users/{uid}/favorites/{id}
     String? level,
   }) {
     return Song(
@@ -83,7 +81,6 @@ class Song {
       mood: mood ?? this.mood,
       imageUrl: imageUrl ?? this.imageUrl,
       lyrics: lyrics ?? this.lyrics,
-      // progressPercentage: progressPercentage ?? this.progressPercentage, // <-- Ya no lo uso, porque se guarda en /users/{uid}/favorites/{id}
       level: level ?? this.level,
     );
   }

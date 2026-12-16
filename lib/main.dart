@@ -4,10 +4,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:guitar_mood/data/favorites_manager.dart';
+import 'package:guitar_mood/data/navigation_manager.dart';
+import 'package:guitar_mood/screens/song_detail_screen.dart';
 import 'package:guitar_mood/screens/splash_screen.dart';
-import 'package:guitar_mood/screens/song_detail_screen.dart'; 
-import 'package:guitar_mood/services/song_service.dart'; 
+import 'package:guitar_mood/services/song_service.dart';
 import 'package:guitar_mood/styles/app_styles.dart';
 
 import 'firebase_options.dart';
@@ -15,7 +18,7 @@ import 'firebase_options.dart';
 // 1. Clave global
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-// 2. Manejador de segundo plano (obligatorio para Firebase)
+// 2. Manejador de segundo plano
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -64,7 +67,9 @@ class _GuitarMoodAppState extends State<GuitarMoodApp> {
     });
 
     // App CERRADA (Terminada)
-    FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
+    FirebaseMessaging.instance.getInitialMessage().then((
+      RemoteMessage? message,
+    ) {
       if (message != null) {
         // Pequeño retraso para que el Navigator esté montado y el Splash termine
         Future.delayed(const Duration(milliseconds: 2500), () {
@@ -79,7 +84,7 @@ class _GuitarMoodAppState extends State<GuitarMoodApp> {
     final songTitle = message.data['song_title'];
     debugPrint('====================================');
     debugPrint('NOTIFICACIÓN TOCADA. Canción: $songTitle');
-    
+
     if (songTitle != null) {
       SongService().getSongByTitle(songTitle).then((song) {
         if (song != null && navigatorKey.currentState != null) {
@@ -88,7 +93,9 @@ class _GuitarMoodAppState extends State<GuitarMoodApp> {
             MaterialPageRoute(builder: (_) => SongDetailScreen(song: song)),
           );
         } else {
-          debugPrint('ERROR: Canción no encontrada en Firestore o Navigator nulo');
+          debugPrint(
+            'ERROR: Canción no encontrada en Firestore o Navigator nulo',
+          );
         }
       });
     } else {
@@ -105,17 +112,36 @@ class _GuitarMoodAppState extends State<GuitarMoodApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GuitarMood',
-      navigatorKey: navigatorKey, // Clave global para navegación desde notificaciones
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppStyles.background,
-        fontFamily: 'Roboto',
-        useMaterial3: true,
-      ),
-      home: const SplashScreen(),
+    // 👇 ESCUCHAMOS EL IDIOMA GLOBAL 👇
+    return ValueListenableBuilder<Locale>(
+      valueListenable: appLocale,
+      builder: (context, currentLocale, child) {
+        return MaterialApp(
+          title: 'GuitarMood',
+          navigatorKey: navigatorKey,
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            brightness: Brightness.dark,
+            scaffoldBackgroundColor: AppStyles.background,
+            useMaterial3: true,
+            textTheme: GoogleFonts.manropeTextTheme(ThemeData.dark().textTheme),
+          ),
+
+          // CONFIGURACIÓN DE IDIOMAS
+          locale: currentLocale, // Usa el idioma seleccionado en el AppDrawer
+          supportedLocales: const [
+            Locale('es'), // Español
+            Locale('ca'), // Catalán
+          ],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+
+          home: const SplashScreen(),
+        );
+      },
     );
   }
 }
