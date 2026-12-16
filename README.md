@@ -16,7 +16,7 @@ Base de Datos en Tiempo Real: Catálogo de canciones migrado de datos estáticos
 
 Sistema de Favoritos y Progreso (Multi-usuario): Sincronización en la nube. Cada usuario tiene su propia subcolección en Firestore (users/{uid}/favorites) con sus canciones guardadas y su porcentaje de práctica (0-100%).
 
-Detalle de la Canción (La joya de la app):
+### Detalle de la Canción (EL núcleo de la app):
 
 Renderizado dinámico de la letra con acordes intercalados (usando RegExp y Wrap).
 
@@ -24,13 +24,13 @@ Gráficos interactivos de acordes en un BottomSheet.
 
 Audio: Reproducción de notas individuales de acordes (audioplayers).
 
-Pista de Acompañamiento: Reproductor de audio integrado con barra de progreso y control de Play/Pause (con aviso de "Premium").
+Pista de Acompañamiento: Reproductor de audio genérico con barra de progreso y control de Play/Pause (con aviso de "Premium" ha implementar en futuro).
 
 Generación de PDF: Exportación de la letra y acordes a un archivo PDF descargable mediante el paquete pdf.
 
 Notificaciones Push: Integración de Firebase Cloud Messaging (FCM) para enviar notificaciones cuando se añade una nueva canción. Incluye manejo de Deep Linking (al tocar la notificación, la app navega directamente a la canción correspondiente).
 
-Diseño y UX/UI:
+### Diseño y UX/UI:
 
 Design System centralizado en AppStyles (tema oscuro, colores personalizados).
 
@@ -68,22 +68,20 @@ Arquitectura: Separación de responsabilidades (models, services, screens, widge
 
 El proyecto sigue una estructura limpia para facilitar su escalabilidad:
 
-```text
 lib/
- ├── data/       # Diccionario de acordes, managers locales
- ├── models/     # Clases de datos (Song, Mood)
- ├── screens/    # Pantallas (Auth, Main, MoodSelection, SongList, SongDetail, Profile)
- ├── services/   # Lógica de negocio (AuthService, SongService, PdfService)
- ├── styles/     # Guía de estilo centralizada (AppStyles)
- └── widgets/    # Componentes reutilizables (MoodCard, SongCard, AppHeader)
+├── data/ # Diccionario de acordes, managers locales
+├── models/ # Clases de datos (Song, Mood)
+├── screens/ # Pantallas (Auth, Main, MoodSelection, SongList, SongDetail, Profile)
+├── services/ # Lógica de negocio (AuthService, SongService, PdfService)
+├── styles/ # Guía de estilo centralizada (AppStyles)
+└── widgets/ # Componentes reutilizables (MoodCard, SongCard, AppHeader)
 assets/
- ├── fonts/      # Tipografías (Manrope, JetBrains Mono)
- ├── images/     # Imágenes de acordes, logo y UI
- └── audio/      # Archivos de sonido de acordes y pistas guía
+├── fonts/ # Tipografías (Manrope, JetBrains Mono)
+├── images/ # Imágenes de acordes, logo y UI
+└── audio/ # Archivos de sonido de acordes y pistas guía
 
+## ⚙️Configuración del Entorno (Para desarrolladores)
 
-
-⚙️ Configuración del Entorno (Para desarrolladores)
 Si clonas este repositorio, necesitarás:
 
 Tener Flutter instalado.
@@ -96,9 +94,8 @@ Añadir tu propio archivo google-services.json en android/app/.
 
 Ejecutar flutter run.
 
+## Reflexión Personal y Aprendizajes
 
-
-💡 Reflexión Personal y Aprendizajes
 Este proyecto ha sido un gran reto de evolución. Empecé con un diseño en Stitch AI muy ambicioso y, poco a poco, lo he transformado en una aplicación funcional y conectada a la nube.
 
 Los mayores desafíos:
@@ -112,14 +109,12 @@ Notificaciones Push: Configurar FCM y entender cómo funcionan los tres estados 
 Lo que más orgulloso me hace sentir:
 Ver cómo la pantalla de detalle cobraba vida: la interactividad de los acordes, el audio, la generación de PDF y el reproductor de pista de acompañamiento(A futuro a implementar con Firestore Storage). También la sensación de tener una app real con usuarios, seguridad y notificaciones. Es un proyecto que ha pasado de ser una maqueta estática a una aplicación robusta.
 
+## 🚀 Roadmap / Trabajo Futuro (Próximos Pasos)
 
-
-🚀 Roadmap / Trabajo Futuro (Próximos Pasos)
 El proyecto tiene una arquitectura sólida preparada para escalar. Las siguientes mejoras están identificadas como la evolución natural de la aplicación:
 
 Almacenamiento de Pistas de Acompañamiento en la Nube (Firebase Storage): Actualmente, el reproductor de pista de acompañamiento utiliza un archivo de audio genérico empaquetado en los assets de la app para la demostración. La arquitectura está preparada para que, en un entorno de producción, cada canción descargue su propia pista de acompañamiento desde Firebase Storage a través de una URL dinámica guardada en Firestore.
 
-Pasarela de Pago (Premium): El reproductor incluye un aviso de "Pásate a Premium". El siguiente paso sería integrar una pasarela de pago (como Stripe ) para gestionar suscripciones y desbloquear la funcionalidad.
+Pasarela de Pago (Premium): El reproductor incluye un aviso de "Pásate a Premium". El siguiente paso sería integrar una pasarela de pago (como Stripe) para gestionar suscripciones y desbloquear la funcionalidad.
 
 Estadísticas Reales: Implementar un registro de timestamps (fechas y horas de práctica) para calcular las rachas y horas totales de forma real, en lugar de las estimaciones actuales.
-```

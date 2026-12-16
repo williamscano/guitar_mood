@@ -57,11 +57,11 @@ flutter_launcher_icons:
   min_sdk_android: 21
 
 flutter_native_splash:
-  color: "#121212"
+  color: "#1E2126"
   image: assets/images/logo/logo_main.png
   android_12:
     image: assets/images/logo/logo_main.png
-    color: "#121212"
+    color: "#1E2126"
 
   ios: true
   android: true
